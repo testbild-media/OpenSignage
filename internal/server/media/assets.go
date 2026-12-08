@@ -176,19 +176,21 @@ type assetDetails struct {
 	Path      []crumb        `json:"path"`
 }
 
-// usageOf lists the content that references the given assets (with owner names); deleted
-// presentations and playlists are left out (liveRefSQL).
+// usageOf lists the content that references the given assets (with owner names): presentations,
+// playlists, products and time schedule rules (images they swap); deleted presentations and
+// playlists are left out (liveRefSQL).
 func usageOf(ctx context.Context, q queryer, assetIDs []string) (map[string][]UsageRef, error) {
 	out := map[string][]UsageRef{}
 	err := chunked(assetIDs, 400, func(part []string) error {
 		ph := inPlaceholders(len(part))
 		args := append(strArgs(part), strArgs(part)...)
 		rows, err := q.QueryContext(ctx, `
-			SELECT c.asset_id, c.owner_type, c.owner_id, COALESCE(p.name, pl.name, pr.name, '')
+			SELECT c.asset_id, c.owner_type, c.owner_id, COALESCE(p.name, pl.name, pr.name, sr.name, '')
 			  FROM content_refs c
 			  LEFT JOIN presentations p ON c.owner_type LIKE 'presentation%' AND p.id = c.owner_id
 			  LEFT JOIN playlists pl ON c.owner_type LIKE 'playlist%' AND pl.id = c.owner_id
 			  LEFT JOIN products pr ON c.owner_type = 'product' AND pr.id = c.owner_id
+			  LEFT JOIN schedule_rules sr ON c.owner_type = 'schedule' AND sr.id = c.owner_id
 			 WHERE c.asset_id IN (`+ph+`) AND `+liveRefSQL+`
 			UNION
 			SELECT image_asset_id, 'product', id, name FROM products WHERE image_asset_id IN (`+ph+`)

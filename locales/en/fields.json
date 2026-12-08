@@ -31,6 +31,7 @@
   "ids": "Order",
   "imageAssetId": "Image",
   "imageScale": "Logo size",
+  "images": "Images",
   "items": "Entries",
   "kind": "Type",
   "label": "Name",

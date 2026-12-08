@@ -56,7 +56,7 @@
   "field.out_of_range": "{field} on lubatud vahemikust väljas.",
   "field.password_too_long": "Parool on liiga pikk.",
   "field.password_too_short": "Parool peab olema vähemalt {min} märki pikk.",
-  "field.playlist_prices_or_ticker_required": "Reegel vajab esitusloendit, hinda või jooksvat teksti.",
+  "field.playlist_prices_or_ticker_required": "Reegel vajab esitusloendit, hinda, jooksvat teksti või pilti.",
   "field.presentation_not_published": "Esitlus pole veel avaldatud.",
   "field.required": "{field} on kohustuslik.",
   "field.single_track_only": "Terveid esitlusi saab kasutada ainult ühe ekraani esitusloendites.",

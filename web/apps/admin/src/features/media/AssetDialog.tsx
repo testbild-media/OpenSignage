@@ -3,6 +3,7 @@
 import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import {
+  CalendarClock,
   Download,
   FolderInput,
   ListVideo,
@@ -147,12 +148,13 @@ function RenameField({
   );
 }
 
-const USAGE_ICON = { presentation: PresIcon, playlist: ListVideo, product: Package, other: Package };
+const USAGE_ICON = { presentation: PresIcon, playlist: ListVideo, product: Package, schedule: CalendarClock, other: Package };
 
 function usageLink(type: string, id: string): string | null {
   if (type === 'presentation') return `/presentations/${encodeURIComponent(id)}`;
   if (type === 'playlist') return `/playlists/${encodeURIComponent(id)}`;
   if (type === 'product') return '/products';
+  if (type === 'schedule') return '/schedules';
   return null;
 }
 

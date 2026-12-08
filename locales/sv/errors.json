@@ -56,7 +56,7 @@
   "field.out_of_range": "Fältet {field} ligger utanför det tillåtna intervallet.",
   "field.password_too_long": "Lösenordet är för långt.",
   "field.password_too_short": "Lösenordet måste vara minst {min} tecken långt.",
-  "field.playlist_prices_or_ticker_required": "En regel behöver en spellista, ett pris eller löpande text.",
+  "field.playlist_prices_or_ticker_required": "En regel behöver en spellista, ett pris, löpande text eller en bild.",
   "field.presentation_not_published": "Presentationen är inte publicerad ännu.",
   "field.required": "Fältet {field} måste fyllas i.",
   "field.single_track_only": "Hela presentationer är bara möjliga i spellistor för en skärm.",

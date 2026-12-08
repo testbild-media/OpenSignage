@@ -394,3 +394,31 @@ func TestManifestCategoryPrices(t *testing.T) {
 		t.Fatalf("prices: %v", got)
 	}
 }
+
+// Images that rules swap into placeholders travel with the rules, and their assets are
+// shipped; an image in the trash is left out (the placeholder keeps its own image).
+func TestBuildRuleImages(t *testing.T) {
+	b, c := setup(t)
+	ctx := context.Background()
+	devtest.Exec(t, b.DB, `INSERT INTO schedule_images(rule_id, slot, asset_id) VALUES ('r1', 'Special', 'asset-z2'), ('r1', 'Gone', 'asset-trashed')`)
+	m, err := b.Build(ctx, c.Z1, "Europe/Berlin", "1.2.3")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var r1 contracts.Rule
+	for _, r := range m.Rules {
+		if r.ID == "r1" {
+			r1 = r
+		}
+	}
+	if len(r1.Images) != 1 || r1.Images[0].Slot != "Special" || r1.Images[0].AssetID != "asset-z2" {
+		t.Fatalf("rule images: %+v", r1.Images)
+	}
+	shipped := false
+	for _, a := range m.Assets {
+		shipped = shipped || a.ID == "asset-z2"
+	}
+	if !shipped {
+		t.Fatal("the swapped image is not shipped")
+	}
+}

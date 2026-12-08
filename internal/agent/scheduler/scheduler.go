@@ -53,13 +53,15 @@ type Output struct {
 	// Items of the playlist that play now (nil = all): items with a time window play only
 	// inside it.
 	Items []string
+	// Images swapped into placeholders now (slot -> asset id).
+	Images map[string]string
 }
 
 // Equal compares two outputs.
 func (o Output) Equal(p Output) bool {
 	sameTicker := (o.Ticker == nil) == (p.Ticker == nil) && (o.Ticker == nil || *o.Ticker == *p.Ticker)
 	return o.Source == p.Source && o.Reason == p.Reason && maps.Equal(o.Prices, p.Prices) && sameTicker && o.Since.Equal(p.Since) &&
-		(o.Items == nil) == (p.Items == nil) && slices.Equal(o.Items, p.Items)
+		(o.Items == nil) == (p.Items == nil) && slices.Equal(o.Items, p.Items) && maps.Equal(o.Images, p.Images)
 }
 
 // Scheduler holds the inputs and the last output.
@@ -82,7 +84,7 @@ func New(clock Clock, onChange func(Output)) *Scheduler {
 		clock = RealClock
 	}
 	return &Scheduler{clock: clock, onChange: onChange, kick: make(chan struct{}, 1),
-		out: Output{Source: wire.ActiveSource{Kind: wire.SourceCleared}, Reason: "no_deployment", Prices: map[string]contracts.Money{}}}
+		out: Output{Source: wire.ActiveSource{Kind: wire.SourceCleared}, Reason: "no_deployment", Prices: map[string]contracts.Money{}, Images: map[string]string{}}}
 }
 
 // Now returns the corrected time (system time + server offset).
@@ -150,6 +152,9 @@ func (s *Scheduler) Evaluate() Output {
 		if out.Items != nil {
 			attrs = append(attrs, "items", out.Items)
 		}
+		if len(out.Images) > 0 {
+			attrs = append(attrs, "images", len(out.Images))
+		}
 		slog.Info("schedule result", attrs...)
 		if s.onChange != nil {
 			s.onChange(out)
@@ -159,7 +164,7 @@ func (s *Scheduler) Evaluate() Output {
 }
 
 func compute(in Inputs, loc *time.Location, now time.Time) Output {
-	out := Output{Source: wire.ActiveSource{Kind: wire.SourceCleared}, Prices: map[string]contracts.Money{}}
+	out := Output{Source: wire.ActiveSource{Kind: wire.SourceCleared}, Prices: map[string]contracts.Money{}, Images: map[string]string{}}
 	switch {
 	case in.Cleared:
 		out.Reason = "cleared"
@@ -187,6 +192,9 @@ func compute(in Inputs, loc *time.Location, now time.Time) Output {
 	out.Items = res.Items
 	if res.Prices != nil {
 		out.Prices = res.Prices
+	}
+	if res.Images != nil {
+		out.Images = res.Images
 	}
 	if t := res.Ticker; t != nil {
 		tpl := contracts.DefaultTickerTemplate() // manifests of older servers carry no style

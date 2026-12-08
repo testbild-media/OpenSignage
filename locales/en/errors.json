@@ -56,7 +56,7 @@
   "field.out_of_range": "{field} is outside the allowed range.",
   "field.password_too_long": "The password is too long.",
   "field.password_too_short": "The password needs at least {min} characters.",
-  "field.playlist_prices_or_ticker_required": "A rule needs a playlist, a price or a ticker.",
+  "field.playlist_prices_or_ticker_required": "A rule needs a playlist, a price, a ticker or an image.",
   "field.presentation_not_published": "The presentation is not published yet.",
   "field.required": "{field} is required.",
   "field.single_track_only": "Whole presentations are only possible in playlists for one screen.",

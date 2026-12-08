@@ -30,6 +30,8 @@ export interface ZonePreview {
   live: LiveState;
   prices: Record<string, Money>;
   ticker: ScheduleTicker | null;
+  /** Images that active rules swap into image placeholders (placeholder -> asset id). */
+  images?: Record<string, string>;
   activeRules: { id: string; name: string; scope: string }[];
   screens: PreviewScreen[];
 }

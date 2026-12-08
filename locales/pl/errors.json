@@ -56,7 +56,7 @@
   "field.out_of_range": "Wartość pola {field} jest poza dozwolonym zakresem.",
   "field.password_too_long": "Hasło jest za długie.",
   "field.password_too_short": "Minimalna liczba znaków w haśle: {min}.",
-  "field.playlist_prices_or_ticker_required": "Reguła wymaga playlisty, ceny lub paska.",
+  "field.playlist_prices_or_ticker_required": "Reguła wymaga playlisty, ceny, paska lub obrazu.",
   "field.presentation_not_published": "Prezentacja nie została jeszcze opublikowana.",
   "field.required": "Pole {field} jest wymagane.",
   "field.single_track_only": "Całe prezentacje są możliwe tylko w playlistach dla jednego ekranu.",

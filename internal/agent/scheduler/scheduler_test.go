@@ -238,3 +238,19 @@ func TestItemWindows(t *testing.T) {
 		t.Fatalf("no windows: %+v", o.Items)
 	}
 }
+
+// Images that active rules swap into placeholders reach the player with the live data.
+func TestRuleImagesInOutput(t *testing.T) {
+	berlin, _ := time.LoadLocation("Europe/Berlin")
+	clk := newFakeClock(time.Date(2026, 12, 11, 16, 59, 0, 0, berlin))
+	s := New(clk, nil)
+	m := manifest()
+	m.Rules[1].Images = []contracts.ImageOverride{{Slot: "Special", AssetID: "img-happy"}}
+	if o := s.SetInputs(Inputs{Manifest: m}); len(o.Images) != 0 {
+		t.Fatalf("before the happy hour: %v", o.Images)
+	}
+	clk.Advance(time.Minute)
+	if o := s.Evaluate(); o.Images["Special"] != "img-happy" {
+		t.Fatalf("in the happy hour: %v", o.Images)
+	}
+}

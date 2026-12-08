@@ -2,8 +2,8 @@
 // element(s) – each with its own tab – and the layer list of the slide.
 import { useState, type ReactNode } from 'react';
 import { Eye, EyeOff, GripVertical, Layers as LayersIcon, Lock, Pin, Presentation as PresentationIcon, RectangleHorizontal, RotateCcw, SquareMousePointer, Unlock } from 'lucide-react';
-import type { Background, Marks, ProductOverrides, Slide, SlideElement, TextStyle, Typography } from '@opensignage/contracts';
-import { useT } from '../../../lib/hooks';
+import { MAX_SLOT_LENGTH, type Background, type Marks, type ProductOverrides, type Slide, type SlideElement, type TextStyle, type Typography } from '@opensignage/contracts';
+import { useQuery, useT } from '../../../lib/hooks';
 import { Button, Dialog } from '../../../components/ui';
 import { MediaPickerButton, SourcePicker } from './pickers';
 import { ColorInput, FontSelect, Num, Row } from './controls';
@@ -20,6 +20,33 @@ import { TextFormat, isTextLike } from './TextFormat';
 import { STYLE_FLAGS, StyleToggles, TextStyleFields } from './textstyle';
 
 type Upd = (fn: (e: SlideElement) => void) => void;
+
+/** Placeholder name of an image: time schedules can show another image in it. */
+function SlotField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const t = useT();
+  // Names already in use, so the same placeholder is easy to repeat (and typos are rare).
+  const slots = useQuery<{ slots: { name: string }[] }>('/api/v1/schedules/slots');
+  return (
+    <>
+      <Row label={t('editor.prop.slot')}>
+        <input
+          className="input input-sm"
+          list="editor-slots"
+          maxLength={MAX_SLOT_LENGTH}
+          value={value}
+          placeholder={t('editor.slot.placeholder')}
+          onChange={(ev) => onChange(ev.target.value)}
+        />
+        <datalist id="editor-slots">
+          {(slots.data?.slots ?? []).map((s) => (
+            <option key={s.name} value={s.name} />
+          ))}
+        </datalist>
+      </Row>
+      <p className="faint props-hint">{t('editor.slot.hint')}</p>
+    </>
+  );
+}
 
 function ElementProps({ store, e, upd, fonts, typo }: { store: EditorStore; e: SlideElement; upd: Upd; fonts: FontOption[]; typo: Typography }) {
   const t = useT();
@@ -78,6 +105,18 @@ function ElementProps({ store, e, upd, fonts, typo }: { store: EditorStore; e: S
             </select>
           </Row>
         </>
+      )}
+      {e.type === 'image' && (
+        <SlotField
+          value={e.slot ?? ''}
+          onChange={(v) =>
+            upd((x) => {
+              if (x.type !== 'image') return;
+              if (v) x.slot = v;
+              else delete x.slot;
+            })
+          }
+        />
       )}
       {e.type === 'video' && (
         <>

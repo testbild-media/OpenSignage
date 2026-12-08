@@ -56,7 +56,7 @@
   "field.out_of_range": "{field}: vrijednost je izvan dopuštenog raspona.",
   "field.password_too_long": "Lozinka je predugačka.",
   "field.password_too_short": "Lozinka mora imati najmanje {min} znakova.",
-  "field.playlist_prices_or_ticker_required": "Pravilo treba popis za reprodukciju, cijenu ili klizni tekst.",
+  "field.playlist_prices_or_ticker_required": "Pravilo treba popis za reprodukciju, cijenu, klizni tekst ili sliku.",
   "field.presentation_not_published": "Prezentacija još nije objavljena.",
   "field.required": "{field}: polje je obavezno.",
   "field.single_track_only": "Cijele prezentacije moguće su samo u popisima za reprodukciju za jedan zaslon.",

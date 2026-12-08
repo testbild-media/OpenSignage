@@ -56,7 +56,7 @@
   "field.out_of_range": "{field} ligger uden for det tilladte interval.",
   "field.password_too_long": "Adgangskoden er for lang.",
   "field.password_too_short": "Adgangskoden skal være på mindst {min} tegn.",
-  "field.playlist_prices_or_ticker_required": "En regel kræver en playliste, en pris eller en ticker.",
+  "field.playlist_prices_or_ticker_required": "En regel kræver en playliste, en pris, en ticker eller et billede.",
   "field.presentation_not_published": "Præsentationen er endnu ikke udgivet.",
   "field.required": "{field} skal udfyldes.",
   "field.single_track_only": "Hele præsentationer er kun mulige i afspilningslister for én skærm.",

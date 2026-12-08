@@ -56,7 +56,7 @@
   "field.out_of_range": "Valore fuori dall’intervallo consentito: {field}.",
   "field.password_too_long": "La password è troppo lunga.",
   "field.password_too_short": "La password deve contenere almeno {min} caratteri.",
-  "field.playlist_prices_or_ticker_required": "Una regola richiede una playlist, un prezzo o un testo scorrevole.",
+  "field.playlist_prices_or_ticker_required": "Una regola richiede una playlist, un prezzo, un testo scorrevole o un’immagine.",
   "field.presentation_not_published": "La presentazione non è ancora pubblicata.",
   "field.required": "Campo obbligatorio: {field}.",
   "field.single_track_only": "Le presentazioni intere sono possibili solo nelle playlist per un solo schermo.",

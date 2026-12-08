@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { LiveState, Playlist, Presentation, ProductListElement, Slide, TextStyle } from '@opensignage/contracts';
+import type { ImageElement, LiveState, Playlist, Presentation, ProductListElement, Slide, TextStyle } from '@opensignage/contracts';
 import { LiveStore } from './live';
 import { renderElement } from './elements';
 import { Sequencer, type SequencerContent } from './sequencer';
@@ -133,5 +133,34 @@ describe('sequencer', () => {
     }
     await vi.advanceTimersByTimeAsync(1000);
     expect(stage.shown.filter((x) => x !== 'CLEAR').slice(0, 2)).toEqual(['a', 'b']);
+  });
+});
+
+describe('image placeholder', () => {
+  const placeholder: ImageElement = {
+    id: 'i', type: 'image', name: '', x: 0, y: 0, w: 400, h: 300, rotation: 0, opacity: 1, locked: false, hidden: false, pinned: false,
+    assetId: 'own', fit: 'contain', slot: ' Special ',
+  };
+  const assetEnv = (store: LiveStore, mode: RenderEnv['mode']): RenderEnv => ({ typography, assets: { url: (id) => `/assets/${id}` }, live: store, mode });
+  const src = (h: { el: HTMLElement }): string => h.el.querySelector('img')!.getAttribute('src') ?? '';
+
+  it('shows the image a time schedule rule swaps in, and its own again when the rule ends', () => {
+    const store = new LiveStore();
+    const h = renderElement(placeholder, assetEnv(store, 'play'));
+    expect(src(h)).toBe('/assets/own');
+    store.set(live(), {}, null, { Special: 'special-18' });
+    expect(src(h)).toBe('/assets/special-18');
+    store.set(live(), {}, null, { Other: 'x' });
+    expect(src(h)).toBe('/assets/own');
+    h.destroy();
+    store.set(live(), {}, null, { Special: 'special-19' });
+    expect(src(h)).toBe('/assets/own'); // no longer listening
+  });
+
+  it('keeps its own image in the editor and in thumbnails', () => {
+    const store = new LiveStore();
+    store.set(live(), {}, null, { Special: 'special-18' });
+    expect(src(renderElement(placeholder, assetEnv(store, 'edit')))).toBe('/assets/own');
+    expect(src(renderElement({ ...placeholder, slot: undefined }, assetEnv(store, 'play')))).toBe('/assets/own');
   });
 });

@@ -57,6 +57,9 @@ type Result struct {
 	// Items: the ids of the playlist's items that play now (null = all; set by
 	// Deployment.Evaluate when items of the playlist have a time window).
 	Items []string `json:"items"`
+	// Images: the image each placeholder shows now (slot -> asset id), from the first
+	// active rule that swaps it (same order as prices).
+	Images map[string]string `json:"images"`
 }
 
 // Evaluate resolves the effective playlist and prices (ARCHITECTURE §5.4).
@@ -113,9 +116,16 @@ func Evaluate(in Input) Result {
 	ordered = append(ordered, globalWin...)
 	ordered = append(ordered, defaults...)
 
-	res := Result{Kind: KindCleared, ActiveRuleIDs: []string{}, Prices: map[string]contracts.Money{}}
+	res := Result{Kind: KindCleared, ActiveRuleIDs: []string{}, Prices: map[string]contracts.Money{}, Images: map[string]string{}}
 	for _, r := range ordered {
 		res.ActiveRuleIDs = append(res.ActiveRuleIDs, r.ID)
+		for _, im := range r.Images {
+			if slot := contracts.SlotName(im.Slot); slot != "" && im.AssetID != "" {
+				if _, set := res.Images[slot]; !set {
+					res.Images[slot] = im.AssetID
+				}
+			}
+		}
 		for _, p := range r.Prices {
 			if p.ProductID == "" {
 				continue // category price that was not expanded (ExpandPrices)
@@ -189,8 +199,8 @@ func PlaylistFor(r contracts.Rule, groupID string, available func(string) bool) 
 }
 
 // Changes lists what a rule sets: "playlist" (all screens),
-// "playlist:<group>", "price:<product>", "price:category:<category>", "ticker". Rules whose windows overlap may not
-// change the same thing.
+// "playlist:<group>", "price:<product>", "price:category:<category>", "ticker",
+// "image:<placeholder>". Rules whose windows overlap may not change the same thing.
 func Changes(r contracts.Rule) []string {
 	var out []string
 	if r.PlaylistID != "" {
@@ -208,6 +218,9 @@ func Changes(r contracts.Rule) []string {
 	}
 	if r.Ticker != nil {
 		out = append(out, "ticker")
+	}
+	for _, im := range r.Images {
+		out = append(out, "image:"+contracts.SlotName(im.Slot))
 	}
 	return out
 }

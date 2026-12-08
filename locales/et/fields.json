@@ -31,6 +31,7 @@
   "ids": "Järjestus",
   "imageAssetId": "Pilt",
   "imageScale": "Logo suurus",
+  "images": "Pildid",
   "items": "Kirjed",
   "kind": "Tüüp",
   "label": "Nimi",

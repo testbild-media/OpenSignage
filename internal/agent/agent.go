@@ -596,7 +596,7 @@ func (a *Agent) snapshot() player.Snapshot {
 	if cfg != nil && cfg.Position > 0 {
 		src.Position = cfg.Position
 	}
-	live := wire.PlayerLive{State: a.liveRaw, Prices: out.Prices, Ticker: out.Ticker}
+	live := wire.PlayerLive{State: a.liveRaw, Prices: out.Prices, Ticker: out.Ticker, Images: out.Images}
 	if len(live.State) == 0 {
 		live.State = json.RawMessage("null")
 	}

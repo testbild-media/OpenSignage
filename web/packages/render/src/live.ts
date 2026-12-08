@@ -6,16 +6,19 @@ export class LiveStore {
   prices: Record<string, Money> = {};
   /** Ticker of the active time schedule rule (null when none). */
   ticker: ScheduleTicker | null = null;
+  /** Images that active rules swap into image placeholders (placeholder -> asset id). */
+  images: Record<string, string> = {};
   /** Server time minus local time in ms (players without RTC). */
   clockOffsetMs = 0;
   timezone = 'UTC';
   language = 'en';
   private listeners = new Set<() => void>();
 
-  set(state: LiveState | null, prices: Record<string, Money> = {}, ticker: ScheduleTicker | null = null): void {
+  set(state: LiveState | null, prices: Record<string, Money> = {}, ticker: ScheduleTicker | null = null, images: Record<string, string> = {}): void {
     this.state = state;
     this.prices = prices;
     this.ticker = ticker;
+    this.images = images;
     this.emit();
   }
 

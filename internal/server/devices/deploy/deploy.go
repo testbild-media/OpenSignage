@@ -166,6 +166,7 @@ func (b *Builder) Build(ctx context.Context, zoneID, timezone, serverVersion str
 		m.Groups = groups
 	}
 	if len(playlists) == 0 {
+		dropRuleImages(m.Rules, nil)
 		return m, nil // cleared: rules alone show nothing
 	}
 	if closed.Valid && playlists[closed.String] != nil {
@@ -204,6 +205,12 @@ func (b *Builder) Build(ctx context.Context, zoneID, timezone, serverVersion str
 		fullAssets = append(fullAssets, a...)
 		families = append(families, f...)
 	}
+	// Images that rules swap into placeholders are shipped like the images of the slides.
+	for _, r := range m.Rules {
+		for _, im := range r.Images {
+			fullAssets = append(fullAssets, im.AssetID)
+		}
+	}
 	productImages, err := loadProductImages(ctx, tx)
 	if err != nil {
 		return nil, err
@@ -212,6 +219,11 @@ func (b *Builder) Build(ctx context.Context, zoneID, timezone, serverVersion str
 	if err != nil {
 		return nil, err
 	}
+	shipped := map[string]bool{}
+	for _, a := range m.Assets {
+		shipped[a.ID] = true
+	}
+	dropRuleImages(m.Rules, shipped)
 	if m.Fonts, err = b.loadFonts(ctx, tx, uniq(families)); err != nil {
 		return nil, err
 	}
@@ -271,6 +283,23 @@ func (b *Builder) parseTickerStyle(ruleID, style string) contracts.TickerTemplat
 }
 
 // ---------------------------------------------------------------- rules
+
+// dropRuleImages removes swapped images whose asset is not shipped (in the trash, not
+// processed): the placeholder keeps its own image instead of showing nothing.
+func dropRuleImages(rules []contracts.Rule, shipped map[string]bool) {
+	for i := range rules {
+		kept := rules[i].Images[:0]
+		for _, im := range rules[i].Images {
+			if shipped[im.AssetID] {
+				kept = append(kept, im)
+			}
+		}
+		rules[i].Images = kept
+		if len(kept) == 0 {
+			rules[i].Images = nil
+		}
+	}
+}
 
 func (b *Builder) loadRules(ctx context.Context, q querier, zoneID string) ([]contracts.Rule, error) {
 	rows, err := q.QueryContext(ctx, `SELECT id, name, scope, COALESCE(zone_id, ''), days, start_time, end_time,
@@ -386,18 +415,38 @@ func (b *Builder) loadRules(ctx context.Context, q querier, zoneID string) ([]co
 	if err != nil {
 		return nil, fmt.Errorf("deploy: group playlists: %w", err)
 	}
-	defer grows.Close()
 	for grows.Next() {
 		var ruleID string
 		var g contracts.GroupPlaylist
 		if err := grows.Scan(&ruleID, &g.GroupID, &g.PlaylistID); err != nil {
+			grows.Close()
 			return nil, err
 		}
 		if i, ok := idx[ruleID]; ok {
 			out[i].GroupPlaylists = append(out[i].GroupPlaylists, g)
 		}
 	}
-	return out, grows.Err()
+	grows.Close()
+	if err := grows.Err(); err != nil {
+		return nil, err
+	}
+	irows, err := q.QueryContext(ctx, `SELECT rule_id, slot, asset_id FROM schedule_images
+		WHERE rule_id IN (`+placeholders(len(args))+`) ORDER BY rule_id, slot`, args...)
+	if err != nil {
+		return nil, fmt.Errorf("deploy: rule images: %w", err)
+	}
+	defer irows.Close()
+	for irows.Next() {
+		var ruleID string
+		var im contracts.ImageOverride
+		if err := irows.Scan(&ruleID, &im.Slot, &im.AssetID); err != nil {
+			return nil, err
+		}
+		if i, ok := idx[ruleID]; ok {
+			out[i].Images = append(out[i].Images, im)
+		}
+	}
+	return out, irows.Err()
 }
 
 // CatalogProducts lists the products that category prices of time schedules apply to (not

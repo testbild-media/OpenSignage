@@ -56,7 +56,7 @@
   "field.out_of_range": "Valur barra mill-firxa permessa: {field}.",
   "field.password_too_long": "Il-password hija twila wisq.",
   "field.password_too_short": "Il-password hija qasira wisq. Numru minimu ta’ karattri: {min}.",
-  "field.playlist_prices_or_ticker_required": "Regola teħtieġ playlist, prezz jew ticker.",
+  "field.playlist_prices_or_ticker_required": "Regola teħtieġ playlist, prezz, ticker jew immaġni.",
   "field.presentation_not_published": "Il-preżentazzjoni għadha mhix ippubblikata.",
   "field.required": "Qasam obbligatorju: {field}.",
   "field.single_track_only": "Preżentazzjonijiet sħaħ huma possibbli biss f’playlists għal skrin wieħed.",

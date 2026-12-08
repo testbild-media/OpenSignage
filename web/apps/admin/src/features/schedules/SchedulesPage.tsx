@@ -133,6 +133,11 @@ function RulesTable({
                     <Badge tone="primary">{r.ticker.hide ? t('admin.schedules.ticker.hiddenBadge') : t('admin.schedules.ticker.badge')}</Badge>
                   </div>
                 )}
+                {(r.images ?? []).map((im) => (
+                  <div key={im.slot}>
+                    <Badge>{t('admin.schedules.images.badge', { slot: im.slot })}</Badge>
+                  </div>
+                ))}
                 {(r.groupPlaylists ?? []).map((g) => (
                   <div key={g.groupId} className="muted">
                     {groupName(r, g.groupId)}: {playlists?.find((p) => p.id === g.playlistId)?.name ?? '…'}

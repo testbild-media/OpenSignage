@@ -56,7 +56,7 @@
   "field.out_of_range": "Câmpul {field} este în afara intervalului permis.",
   "field.password_too_long": "Parola este prea lungă.",
   "field.password_too_short": "Parola trebuie să aibă cel puțin {min} caractere.",
-  "field.playlist_prices_or_ticker_required": "O regulă are nevoie de un playlist, un preț sau un text derulant.",
+  "field.playlist_prices_or_ticker_required": "O regulă are nevoie de un playlist, un preț, un text derulant sau o imagine.",
   "field.presentation_not_published": "Prezentarea nu este încă publicată.",
   "field.required": "Câmpul {field} este obligatoriu.",
   "field.single_track_only": "Prezentările întregi sunt posibile doar în listele de redare pentru un singur ecran.",

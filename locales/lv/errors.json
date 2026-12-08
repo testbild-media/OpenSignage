@@ -56,7 +56,7 @@
   "field.out_of_range": "Vērtība ir ārpus atļautā diapazona: {field}.",
   "field.password_too_long": "Parole ir pārāk gara.",
   "field.password_too_short": "Parole ir pārāk īsa. Minimālais rakstzīmju skaits: {min}.",
-  "field.playlist_prices_or_ticker_required": "Noteikumam vajag atskaņošanas sarakstu, cenu vai skrejošo līniju.",
+  "field.playlist_prices_or_ticker_required": "Noteikumam vajag atskaņošanas sarakstu, cenu, skrejošo līniju vai attēlu.",
   "field.presentation_not_published": "Prezentācija vēl nav publicēta.",
   "field.required": "Obligāts lauks: {field}.",
   "field.single_track_only": "Veselas prezentācijas ir iespējamas tikai atskaņošanas sarakstos vienam ekrānam.",

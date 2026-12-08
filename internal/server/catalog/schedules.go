@@ -125,18 +125,38 @@ func loadRules(ctx context.Context, q modkit.Queryer, where string, args ...any)
 	if err != nil {
 		return nil, err
 	}
-	defer grows.Close()
 	for grows.Next() {
 		var rid string
 		var gp contracts.GroupPlaylist
 		if err := grows.Scan(&rid, &gp.GroupID, &gp.PlaylistID); err != nil {
+			grows.Close()
 			return nil, err
 		}
 		if i, ok := idx[rid]; ok {
 			out[i].GroupPlaylists = append(out[i].GroupPlaylists, gp)
 		}
 	}
-	return out, grows.Err()
+	grows.Close()
+	if err := grows.Err(); err != nil {
+		return nil, err
+	}
+	irows, err := q.QueryContext(ctx, `SELECT rule_id, slot, asset_id FROM schedule_images
+		WHERE rule_id IN (SELECT id FROM schedule_rules `+where+`) ORDER BY rule_id, slot COLLATE NOCASE, slot`, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer irows.Close()
+	for irows.Next() {
+		var rid string
+		var im contracts.ImageOverride
+		if err := irows.Scan(&rid, &im.Slot, &im.AssetID); err != nil {
+			return nil, err
+		}
+		if i, ok := idx[rid]; ok {
+			out[i].Images = append(out[i].Images, im)
+		}
+	}
+	return out, irows.Err()
 }
 
 func loadRule(ctx context.Context, q modkit.Queryer, id string) (contracts.Rule, error) {
@@ -179,7 +199,9 @@ type ruleReq struct {
 	GroupPlaylists *[]contracts.GroupPlaylist `json:"groupPlaylists"`
 	Prices         *[]contracts.PriceOverride `json:"prices"`
 	Ticker         modkit.Opt[ruleTickerReq]  `json:"ticker"` // null removes the ticker
-	Enabled        *bool                      `json:"enabled"`
+	// Images replaces the images the rule swaps in placeholders.
+	Images  *[]contracts.ImageOverride `json:"images"`
+	Enabled *bool                      `json:"enabled"`
 }
 
 type ruleTickerReq struct {
@@ -226,6 +248,12 @@ func (req *ruleReq) apply(r *contracts.Rule) error {
 	}
 	if req.Prices != nil {
 		r.Prices = append([]contracts.PriceOverride{}, (*req.Prices)...)
+	}
+	if req.Images != nil {
+		r.Images = nil
+		for _, im := range *req.Images {
+			r.Images = append(r.Images, contracts.ImageOverride{Slot: contracts.SlotName(im.Slot), AssetID: im.AssetID})
+		}
 	}
 	if req.Ticker.Set {
 		r.Ticker = nil
@@ -279,6 +307,19 @@ func validateRule(ctx context.Context, tx *sql.Tx, r *contracts.Rule, currency s
 		}
 		if err != nil {
 			return err
+		}
+	}
+	for i, im := range r.Images {
+		var kind string
+		err := tx.QueryRowContext(ctx, `SELECT kind FROM media_assets WHERE id = ? AND trashed_at IS NULL`, im.AssetID).Scan(&kind)
+		if errors.Is(err, sql.ErrNoRows) {
+			return httpx.Invalid(fmt.Sprintf("images[%d].assetId", i), "unknown_asset")
+		}
+		if err != nil {
+			return err
+		}
+		if kind != "image" {
+			return httpx.Invalid(fmt.Sprintf("images[%d].assetId", i), "wrong_asset_kind")
 		}
 	}
 	if len(r.GroupPlaylists) > maxRuleGroups {
@@ -456,6 +497,26 @@ func writeGroupPlaylists(ctx context.Context, tx *sql.Tx, r *contracts.Rule) err
 	return nil
 }
 
+// writeImages stores the images the rule swaps and their usage (content_refs: the media
+// library shows the rule and keeps the image out of "unused").
+func writeImages(ctx context.Context, tx *sql.Tx, r *contracts.Rule) error {
+	if _, err := tx.ExecContext(ctx, `DELETE FROM schedule_images WHERE rule_id = ?`, r.ID); err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM content_refs WHERE owner_type = 'schedule' AND owner_id = ?`, r.ID); err != nil {
+		return err
+	}
+	for _, im := range r.Images {
+		if _, err := tx.ExecContext(ctx, `INSERT INTO schedule_images(rule_id, slot, asset_id) VALUES (?, ?, ?)`, r.ID, im.Slot, im.AssetID); err != nil {
+			return err
+		}
+		if _, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO content_refs(asset_id, owner_type, owner_id) VALUES (?, 'schedule', ?)`, im.AssetID, r.ID); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 func writePrices(ctx context.Context, tx *sql.Tx, r *contracts.Rule) error {
 	if _, err := tx.ExecContext(ctx, `DELETE FROM schedule_prices WHERE rule_id = ?`, r.ID); err != nil {
 		return err
@@ -533,6 +594,9 @@ func (m *Module) createSchedule(w http.ResponseWriter, r *http.Request, p *core.
 		if err := writeGroupPlaylists(r.Context(), tx, &rule); err != nil {
 			return err
 		}
+		if err := writeImages(r.Context(), tx, &rule); err != nil {
+			return err
+		}
 		var err error
 		if out, err = loadRule(r.Context(), tx, rule.ID); err != nil {
 			return err
@@ -569,6 +633,7 @@ func (m *Module) updateSchedule(w http.ResponseWriter, r *http.Request, p *core.
 		next.Window = copyWindow(old.Window)
 		next.Prices = append([]contracts.PriceOverride{}, old.Prices...)
 		next.GroupPlaylists = append([]contracts.GroupPlaylist(nil), old.GroupPlaylists...)
+		next.Images = append([]contracts.ImageOverride(nil), old.Images...)
 		if old.Ticker != nil {
 			t := *old.Ticker
 			next.Ticker = &t
@@ -598,6 +663,9 @@ func (m *Module) updateSchedule(w http.ResponseWriter, r *http.Request, p *core.
 			return err
 		}
 		if err := writeGroupPlaylists(r.Context(), tx, &next); err != nil {
+			return err
+		}
+		if err := writeImages(r.Context(), tx, &next); err != nil {
 			return err
 		}
 		if out, err = loadRule(r.Context(), tx, id); err != nil {
@@ -646,6 +714,9 @@ func (m *Module) deleteSchedule(w http.ResponseWriter, r *http.Request, p *core.
 			return httpx.ErrForbidden
 		}
 		if _, err := tx.ExecContext(r.Context(), `DELETE FROM schedule_rules WHERE id = ?`, id); err != nil {
+			return err
+		}
+		if _, err := tx.ExecContext(r.Context(), `DELETE FROM content_refs WHERE owner_type = 'schedule' AND owner_id = ?`, id); err != nil {
 			return err
 		}
 		return audit(r.Context(), tx, r, p, core.AuditEntry{Action: "schedule.deleted", ObjectType: "schedule_rule",

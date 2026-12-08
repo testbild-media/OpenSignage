@@ -127,6 +127,9 @@ export interface ImageElement extends ElementBase {
   type: 'image';
   assetId: string;
   fit: Fit;
+  /** Placeholder name (absent = none): while a time schedule rule swaps an image for this
+   *  name, the element shows that image. Spaces around the name do not count. */
+  slot?: string;
 }
 export interface VideoElement extends ElementBase {
   type: 'video';
@@ -334,7 +337,23 @@ export interface Rule {
   prices: PriceOverride[];
   /** Ticker over the content of every screen of the zone while the rule is active. */
   ticker?: RuleTicker;
+  /** Images swapped into the placeholders of the zone's presentations. */
+  images?: ImageOverride[];
   enabled: boolean;
+}
+
+/** Another image for every image placeholder named `slot` while the rule is active. */
+export interface ImageOverride {
+  slot: string;
+  assetId: string;
+}
+
+/** Most characters of a placeholder name. */
+export const MAX_SLOT_LENGTH = 60;
+
+/** The name of a placeholder as it counts ('' = none). */
+export function slotName(s: string | undefined): string {
+  return (s ?? '').trim();
 }
 
 /** Targets the screens of a zone that are in no display group. */
@@ -599,7 +618,7 @@ export type AgentToPlayer =
   | { t: 'mode'; p: PlayerMode }
   | { t: 'bundle'; p: { hash: string; manifest: Manifest | null } }
   | { t: 'source'; p: { playlistId: string | null; reason: string; anchor?: number | null; position?: number; items?: string[] | null } }
-  | { t: 'live'; p: { state: LiveState | null; prices: Record<string, Money>; ticker?: ScheduleTicker | null } }
+  | { t: 'live'; p: { state: LiveState | null; prices: Record<string, Money>; ticker?: ScheduleTicker | null; images?: Record<string, string> } }
   | { t: 'config'; p: PlayerConfig }
   | { t: 'cmd'; p: { name: 'reload' } }
   | { t: 'versionNotice'; p: { text: string | null } }

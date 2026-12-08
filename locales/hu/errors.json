@@ -56,7 +56,7 @@
   "field.out_of_range": "{field}: az érték kívül esik a megengedett tartományon.",
   "field.password_too_long": "A jelszó túl hosszú.",
   "field.password_too_short": "A jelszónak legalább {min} karakter hosszúnak kell lennie.",
-  "field.playlist_prices_or_ticker_required": "A szabályhoz lejátszási lista, ár vagy futószöveg szükséges.",
+  "field.playlist_prices_or_ticker_required": "A szabályhoz lejátszási lista, ár, futószöveg vagy kép szükséges.",
   "field.presentation_not_published": "A prezentáció még nincs közzétéve.",
   "field.required": "{field} megadása kötelező.",
   "field.single_track_only": "Teljes prezentációk csak egy képernyőre szóló lejátszási listákban lehetségesek.",

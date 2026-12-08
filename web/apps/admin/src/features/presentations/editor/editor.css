@@ -800,3 +800,10 @@
 .editor.read-only .rail-add {
   display: none;
 }
+
+/* Hints under a property (e.g. the placeholder of an image). */
+:is(.editor, .ed-controls) .props .props-hint {
+  margin: -2px 0 4px;
+  font-size: 12px;
+  line-height: 1.35;
+}

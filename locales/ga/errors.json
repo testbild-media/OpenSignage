@@ -56,7 +56,7 @@
   "field.out_of_range": "Tá {field} lasmuigh den raon ceadaithe.",
   "field.password_too_long": "Tá an focal faire rófhada.",
   "field.password_too_short": "Teastaíonn ar a laghad {min} carachtar sa fhocal faire.",
-  "field.playlist_prices_or_ticker_required": "Teastaíonn seinnliosta, praghas nó téacs scrollaithe ó riail.",
+  "field.playlist_prices_or_ticker_required": "Teastaíonn seinnliosta, praghas, téacs scrollaithe nó íomhá ó riail.",
   "field.presentation_not_published": "Níl an cur i láthair foilsithe go fóill.",
   "field.required": "Tá {field} riachtanach.",
   "field.single_track_only": "Ní féidir cur i láthair iomlána a úsáid ach i seinmlisteanna d’aon scáileán amháin.",

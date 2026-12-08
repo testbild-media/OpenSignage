@@ -56,7 +56,7 @@
   "field.out_of_range": "{field}: стойността е извън разрешения диапазон.",
   "field.password_too_long": "Паролата е твърде дълга.",
   "field.password_too_short": "Паролата трябва да съдържа поне {min} знака.",
-  "field.playlist_prices_or_ticker_required": "Правилото се нуждае от плейлист, цена или бягащ текст.",
+  "field.playlist_prices_or_ticker_required": "Правилото се нуждае от плейлист, цена, бягащ текст или изображение.",
   "field.presentation_not_published": "Презентацията все още не е публикувана.",
   "field.required": "{field}: задължително поле.",
   "field.single_track_only": "Цели презентации са възможни само в плейлисти за един екран.",

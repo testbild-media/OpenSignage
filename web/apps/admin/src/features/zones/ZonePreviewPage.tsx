@@ -57,7 +57,7 @@ export function ZonePreviewPage() {
         if (chosen && offset.current === null) offset.current = Date.parse(r.at) - Date.now();
         live.setLanguage(lang);
         live.setClock(chosen ? (offset.current ?? 0) : 0, r.timezone);
-        live.set(r.live, r.prices, r.ticker);
+        live.set(r.live, r.prices, r.ticker, r.images ?? {});
         setData(r);
         setError(null);
         setLoading(false);

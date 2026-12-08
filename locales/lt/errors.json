@@ -56,7 +56,7 @@
   "field.out_of_range": "Reikšmė už leistino intervalo ribų: {field}.",
   "field.password_too_long": "Slaptažodis per ilgas.",
   "field.password_too_short": "Slaptažodis per trumpas. Mažiausias simbolių skaičius: {min}.",
-  "field.playlist_prices_or_ticker_required": "Taisyklei reikia grojaraščio, kainos arba bėgančios eilutės.",
+  "field.playlist_prices_or_ticker_required": "Taisyklei reikia grojaraščio, kainos, bėgančios eilutės arba paveikslėlio.",
   "field.presentation_not_published": "Pateiktis dar nepaskelbta.",
   "field.required": "Privalomas laukas: {field}.",
   "field.single_track_only": "Ištisas pateiktis galima naudoti tik grojaraščiuose, skirtuose vienam ekranui.",

@@ -347,6 +347,25 @@
 .rule-ticker {
   grid-column: 1 / -1; /* full width: text and preview */
 }
+/* Images swapped into placeholders: full width like the ticker. */
+.rule-images {
+  grid-column: 1 / -1;
+}
+.rule-images > p {
+  margin: -6px 0 0;
+}
+.rule-images .media-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.rule-images .media-pick img {
+  width: 64px;
+  height: 44px;
+  object-fit: contain;
+  background: #000;
+  border-radius: 3px;
+}
 .rule-ticker h3 {
   margin: 0;
   font-size: 14px;

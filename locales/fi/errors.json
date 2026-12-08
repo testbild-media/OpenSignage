@@ -56,7 +56,7 @@
   "field.out_of_range": "Kenttä {field} on sallitun alueen ulkopuolella.",
   "field.password_too_long": "Salasana on liian pitkä.",
   "field.password_too_short": "Salasanassa on oltava vähintään {min} merkkiä.",
-  "field.playlist_prices_or_ticker_required": "Sääntö tarvitsee soittolistan, hinnan tai vierivän tekstin.",
+  "field.playlist_prices_or_ticker_required": "Sääntö tarvitsee soittolistan, hinnan, vierivän tekstin tai kuvan.",
   "field.presentation_not_published": "Esitystä ei ole vielä julkaistu.",
   "field.required": "Kenttä {field} on pakollinen.",
   "field.single_track_only": "Kokonaisia esityksiä voi käyttää vain yhden näytön soittolistoissa.",

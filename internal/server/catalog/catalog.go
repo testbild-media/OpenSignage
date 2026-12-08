@@ -71,6 +71,7 @@ func (m *Module) Routes(rt *core.Router) {
 	// Time schedules
 	rt.Scoped("GET /api/v1/schedules", op, m.listSchedules)
 	rt.Scoped("GET /api/v1/schedules/now", op, m.schedulesNow)
+	rt.Scoped("GET /api/v1/schedules/slots", op, m.listSlots)
 	rt.Scoped("POST /api/v1/schedules", op, m.createSchedule)
 	rt.Scoped("PATCH /api/v1/schedules/{id}", op, m.updateSchedule)
 	rt.Scoped("DELETE /api/v1/schedules/{id}", op, m.deleteSchedule)

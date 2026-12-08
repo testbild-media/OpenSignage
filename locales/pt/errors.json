@@ -56,7 +56,7 @@
   "field.out_of_range": "O campo {field} está fora do intervalo permitido.",
   "field.password_too_long": "A palavra-passe é demasiado longa.",
   "field.password_too_short": "A palavra-passe tem de ter pelo menos {min} carateres.",
-  "field.playlist_prices_or_ticker_required": "Uma regra precisa de uma lista de reprodução, de um preço ou de um texto deslizante.",
+  "field.playlist_prices_or_ticker_required": "Uma regra precisa de uma lista de reprodução, de um preço, de um texto deslizante ou de uma imagem.",
   "field.presentation_not_published": "A apresentação ainda não foi publicada.",
   "field.required": "O campo {field} é obrigatório.",
   "field.single_track_only": "As apresentações completas só são possíveis em listas de reprodução para um ecrã.",

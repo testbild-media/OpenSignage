@@ -10,6 +10,7 @@ import type {
   VideoElement,
   AudioElement,
 } from '@opensignage/contracts';
+import { slotName } from '@opensignage/contracts';
 import type { ElementHandle, RenderEnv } from './env';
 import { noopHandle } from './env';
 import { renderProduct, renderProductList } from './productlist';
@@ -149,12 +150,24 @@ function renderImage(e: ImageElement, env: RenderEnv): ElementHandle {
   img.decoding = 'async';
   img.draggable = false;
   img.style.objectFit = objectFit(e.fit);
-  const url = env.assets.url(e.assetId, env.mode === 'thumb' ? 'small' : 'display');
-  if (url) img.src = url;
-  else env.report?.('warn', `image asset ${e.assetId} not available`);
+  // A placeholder shows the image an active time schedule rule swaps in (on screens and in
+  // the zone preview; the editor and thumbnails show the element's own image).
+  const slot = env.mode === 'play' ? slotName(e.slot) : '';
+  let shown = '';
+  const load = (): void => {
+    const id = (slot && env.live.images[slot]) || e.assetId;
+    if (id === shown) return;
+    shown = id;
+    const url = env.assets.url(id, env.mode === 'thumb' ? 'small' : 'display');
+    if (url) img.src = url;
+    else env.report?.('warn', `image asset ${id} not available`);
+  };
+  load();
   const wrap = document.createElement('div');
   wrap.appendChild(img);
-  return noopHandle(wrap);
+  if (!slot) return noopHandle(wrap);
+  const unsub = env.live.subscribe(load);
+  return { el: wrap, start() {}, stop() {}, destroy: unsub };
 }
 
 function renderVideo(e: VideoElement, env: RenderEnv): ElementHandle {

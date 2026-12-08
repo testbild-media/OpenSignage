@@ -115,7 +115,8 @@ all zones. A rule changes only what it sets:
 - prices of single products or of whole categories – "all long drinks 5 €": the price applies
   to every product of the category and its subcategories, also to products added later; a
   price for a subcategory or a single product in the same rule comes first;
-- a **ticker** – show one (text and ticker template) or hide it.
+- a **ticker** – show one (text and ticker template) or hide it;
+- **images** – another image in every image placeholder of that name (below).
 
 A time window runs **every week** or only **between two dates** (*Period*) – e.g. a happy hour
 on one Saturday in two weeks: weekday Saturday, *From* and *Until* that date. One date may
@@ -124,6 +125,15 @@ it starts, in the time zone of the server. The rules table shows the period, *pl
 *expired*, and a link to the preview of the zone at the next time of the rule, so a happy hour
 can be checked today. The week view above the table goes forward and back by week (arrows)
 and shows a dated rule only in its weeks.
+
+**Swap an image by time:** in the presentation editor, give an image a name under
+*Placeholder* (e.g. "Special"); the name list offers the names already in use. In a rule,
+*Images* → *Swap an image*: choose the placeholder and the image to show while the rule is
+active – e.g. one rule per hour, each with its special on the drinks menu. Every placeholder
+of that name in the presentations of the zone shows the image; outside the rules the image
+of the presentation itself appears. The editor always shows the presentation's own image,
+the zone preview and the screens the swapped one. The media library lists the rule as a user
+of the image.
 
 For each of these things the first active rule wins in this order: zone window → global
 window → default rule. Rules may overlap as long as they do not change the same thing. A

@@ -211,6 +211,10 @@ type Element struct {
 	// image, video, audio
 	AssetID string `json:"assetId,omitempty"`
 	Fit     string `json:"fit,omitempty"`
+	// Slot names an image as a placeholder (image only, "" = none): while a time schedule
+	// rule sets an image for this name, the element shows that image (Rule.Images). Leading
+	// and trailing spaces do not count (SlotName).
+	Slot string `json:"slot,omitempty"`
 	// Loop and Muted: absent = the default of the element type (a video loops and is muted,
 	// audio plays once); false must survive a save, so they are pointers.
 	Loop   *bool    `json:"loop,omitempty"`
@@ -518,6 +522,14 @@ func (v *validator) element(path string, e *Element) {
 	v.num(path+".opacity", e.Opacity, 0, 1)
 	if e.GroupID != "" && !idRe.MatchString(e.GroupID) {
 		v.fail(path+".groupId", "invalid")
+	}
+	if e.Slot != "" {
+		switch {
+		case e.Type != ElImage:
+			v.fail(path+".slot", "must_be_empty")
+		case utf8.RuneCountInString(SlotName(e.Slot)) > MaxSlotRunes:
+			v.fail(path+".slot", "too_long")
+		}
 	}
 	switch e.Type {
 	case ElText:

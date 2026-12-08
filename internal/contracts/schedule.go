@@ -78,6 +78,23 @@ type RuleTicker struct {
 	Template *TickerTemplate `json:"template,omitempty"`
 }
 
+// MaxSlotRunes bounds the name of an image placeholder.
+const MaxSlotRunes = 60
+
+// MaxRuleImages bounds the images one rule swaps.
+const MaxRuleImages = 50
+
+// SlotName is the name of an image placeholder as it counts: without leading and trailing
+// spaces ("" = no placeholder).
+func SlotName(s string) string { return strings.TrimSpace(s) }
+
+// ImageOverride shows another image in every image placeholder named Slot (Element.Slot)
+// of the zone's presentations while the rule is active.
+type ImageOverride struct {
+	Slot    string `json:"slot"`
+	AssetID string `json:"assetId"`
+}
+
 // NoGroupID targets the screens of a zone that are in no display group.
 const NoGroupID = "ungrouped"
 
@@ -102,7 +119,9 @@ type Rule struct {
 	GroupPlaylists []GroupPlaylist `json:"groupPlaylists,omitempty"`
 	Prices         []PriceOverride `json:"prices"`
 	Ticker         *RuleTicker     `json:"ticker,omitempty"`
-	Enabled        bool            `json:"enabled"`
+	// Images swapped in the placeholders of the zone's presentations.
+	Images  []ImageOverride `json:"images,omitempty"`
+	Enabled bool            `json:"enabled"`
 }
 
 // validate checks a window; field errors are reported under path (e.g. "window" or
@@ -222,8 +241,26 @@ func (r *Rule) Validate() error {
 			return err
 		}
 	}
-	if r.PlaylistID == "" && len(r.GroupPlaylists) == 0 && len(r.Prices) == 0 && r.Ticker == nil {
+	if r.PlaylistID == "" && len(r.GroupPlaylists) == 0 && len(r.Prices) == 0 && r.Ticker == nil && len(r.Images) == 0 {
 		return fieldErr("playlistId", "playlist_prices_or_ticker_required")
+	}
+	if len(r.Images) > MaxRuleImages {
+		return fieldErr("images", "too_many")
+	}
+	slots := map[string]bool{}
+	for i, im := range r.Images {
+		slot := SlotName(im.Slot)
+		switch {
+		case slot == "":
+			return fieldErr(fmt.Sprintf("images[%d].slot", i), "required")
+		case utf8.RuneCountInString(slot) > MaxSlotRunes:
+			return fieldErr(fmt.Sprintf("images[%d].slot", i), "too_long")
+		case slots[slot]:
+			return fieldErr(fmt.Sprintf("images[%d].slot", i), "duplicate")
+		case im.AssetID == "":
+			return fieldErr(fmt.Sprintf("images[%d].assetId", i), "required")
+		}
+		slots[slot] = true
 	}
 	if len(r.GroupPlaylists) > 0 && r.Scope == ScopeGlobal {
 		return fieldErr("groupPlaylists", "must_be_empty") // groups belong to a zone

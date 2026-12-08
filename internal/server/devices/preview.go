@@ -59,12 +59,14 @@ type previewResult struct {
 	Timezone  string `json:"timezone"`
 	ZoneState string `json:"zoneState"` // the state the preview shows (real or chosen)
 	// Manifest is the deployment the screens get (built now, so it contains what is published).
-	Manifest    *contracts.Manifest        `json:"manifest"`
-	Live        *contracts.LiveState       `json:"live"`
-	Prices      map[string]contracts.Money `json:"prices"`
-	Ticker      *previewTicker             `json:"ticker"`
-	ActiveRules []previewRule              `json:"activeRules"`
-	Screens     []previewScreen            `json:"screens"`
+	Manifest *contracts.Manifest        `json:"manifest"`
+	Live     *contracts.LiveState       `json:"live"`
+	Prices   map[string]contracts.Money `json:"prices"`
+	Ticker   *previewTicker             `json:"ticker"`
+	// Images that active rules swap into image placeholders (slot -> asset id).
+	Images      map[string]string `json:"images"`
+	ActiveRules []previewRule     `json:"activeRules"`
+	Screens     []previewScreen   `json:"screens"`
 }
 
 // zonePreview answers "what do the screens of this zone show" – now or at another moment
@@ -166,6 +168,10 @@ func (m *Module) zonePreview(w http.ResponseWriter, r *http.Request, p *core.Pri
 		ZoneState: state, Manifest: man, Live: st, Prices: top.Prices, ActiveRules: []previewRule{}, Screens: []previewScreen{}}
 	if out.Prices == nil {
 		out.Prices = map[string]contracts.Money{}
+	}
+	out.Images = top.Images
+	if out.Images == nil {
+		out.Images = map[string]string{}
 	}
 	rules := map[string]contracts.Rule{}
 	for _, ru := range man.Rules {

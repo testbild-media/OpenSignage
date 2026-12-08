@@ -222,7 +222,7 @@ function handle(msg: AgentToPlayer): void {
       if (mode?.kind === 'playing') playWanted();
       break;
     case 'live':
-      live.set(msg.p.state, msg.p.prices, msg.p.ticker ?? null);
+      live.set(msg.p.state, msg.p.prices, msg.p.ticker ?? null, msg.p.images ?? {});
       updateZoneTicker();
       break;
     case 'cmd':

@@ -319,14 +319,14 @@ export function failureText(raw: string | undefined): { text: string; detail: st
 /** Groups usage references by owner (a draft and a published version count once). */
 export function groupUsage(
   usage: UsageRef[],
-): { type: 'presentation' | 'playlist' | 'product' | 'other'; id: string; name: string; states: string[] }[] {
+): { type: 'presentation' | 'playlist' | 'product' | 'schedule' | 'other'; id: string; name: string; states: string[] }[] {
   const out = new Map<
     string,
-    { type: 'presentation' | 'playlist' | 'product' | 'other'; id: string; name: string; states: string[] }
+    { type: 'presentation' | 'playlist' | 'product' | 'schedule' | 'other'; id: string; name: string; states: string[] }
   >();
   for (const u of usage) {
     const [base = '', state = ''] = u.ownerType.split('_');
-    const type = base === 'presentation' || base === 'playlist' || base === 'product' ? base : 'other';
+    const type = base === 'presentation' || base === 'playlist' || base === 'product' || base === 'schedule' ? base : 'other';
     const key = `${type}:${u.ownerId}`;
     const g = out.get(key) ?? { type, id: u.ownerId, name: u.ownerName, states: [] };
     if (state && !g.states.includes(state)) g.states.push(state);

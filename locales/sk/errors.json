@@ -56,7 +56,7 @@
   "field.out_of_range": "Pole {field} je mimo povoleného rozsahu.",
   "field.password_too_long": "Heslo je príliš dlhé.",
   "field.password_too_short": "Minimálny počet znakov hesla: {min}.",
-  "field.playlist_prices_or_ticker_required": "Pravidlo potrebuje playlist, cenu alebo bežiaci text.",
+  "field.playlist_prices_or_ticker_required": "Pravidlo potrebuje playlist, cenu, bežiaci text alebo obrázok.",
   "field.presentation_not_published": "Prezentácia ešte nie je zverejnená.",
   "field.required": "Pole {field} je povinné.",
   "field.single_track_only": "Celé prezentácie sú možné iba v playlistoch pre jednu obrazovku.",

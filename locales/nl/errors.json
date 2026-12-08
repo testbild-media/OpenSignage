@@ -56,7 +56,7 @@
   "field.out_of_range": "{field} valt buiten het toegestane bereik.",
   "field.password_too_long": "Het wachtwoord is te lang.",
   "field.password_too_short": "Het wachtwoord moet minimaal {min} tekens bevatten.",
-  "field.playlist_prices_or_ticker_required": "Een regel heeft een afspeellijst, een prijs of lopende tekst nodig.",
+  "field.playlist_prices_or_ticker_required": "Een regel heeft een afspeellijst, een prijs, lopende tekst of een afbeelding nodig.",
   "field.presentation_not_published": "De presentatie is nog niet gepubliceerd.",
   "field.required": "{field} is verplicht.",
   "field.single_track_only": "Hele presentaties zijn alleen mogelijk in afspeellijsten voor één scherm.",

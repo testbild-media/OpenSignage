@@ -5,10 +5,10 @@
 // the zone's screens (with a preview in its template) or hiding it; enabled.
 import { useMemo, useRef, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
-import { NO_GROUP_ID, type GroupPlaylist, type PriceOverride, type Rule, type TickerTemplate } from '@opensignage/contracts';
+import { MAX_SLOT_LENGTH, NO_GROUP_ID, slotName, type GroupPlaylist, type ImageOverride, type PriceOverride, type Rule, type TickerTemplate } from '@opensignage/contracts';
 import { formatMoney, getLanguage } from '@opensignage/i18n';
 import { patch, post } from '../../lib/api';
-import { useAction, useT } from '../../lib/hooks';
+import { useAction, useQuery, useT } from '../../lib/hooks';
 import { useSession } from '../../lib/session';
 import { useToast } from '../../components/feedback';
 import { Button, Checkbox, Dialog, ErrorText, Field, IconButton, Select, TextInput } from '../../components/ui';
@@ -17,6 +17,7 @@ import { currencyDigits, decimalSeparator, formatMoneyInput, parseMoney } from '
 import { categoryPath, type Category, type Product } from '../products/types';
 import { playlistOptions, type PlaylistSummary, type TickerTemplateRecord, type Zone } from '../zones/types';
 import { TickerPreview } from '../zones/TickerPreview';
+import { MediaPickerButton } from '../presentations/editor/pickers';
 import { catalogOrder, moneyRange, productsIn, sortPrices, targetOf } from './prices';
 import { WindowFields, draftWindow, windowDraft, windowProblems } from './WindowFields';
 
@@ -28,6 +29,19 @@ interface PriceRow {
   /** "p:<product id>" or "c:<category id>". */
   target: string;
   price: string;
+}
+
+/** An image the rule swaps into a placeholder (while it is edited). */
+interface ImageRow {
+  key: number;
+  slot: string;
+  assetId: string;
+}
+
+/** A placeholder name and the presentations that have it (GET /api/v1/schedules/slots). */
+interface SlotInfo {
+  name: string;
+  presentations: { id: string; name: string }[];
 }
 export interface RuleDialogData {
   /** Zones the user may write rules for. */
@@ -116,6 +130,9 @@ export function RuleDialog({
   const [tickerText, setTickerText] = useState(rule?.ticker?.text ?? '');
   const [tickerTemplateId, setTickerTemplateId] = useState(rule?.ticker?.templateId ?? '');
   // Whole categories first (in the order of the catalog), then single products.
+  const [images, setImages] = useState<ImageRow[]>(() => (rule?.images ?? []).map((im) => ({ key: nextKey.current++, slot: im.slot, assetId: im.assetId })));
+  const slotsQ = useQuery<{ slots: SlotInfo[] }>('/api/v1/schedules/slots');
+  const slotList = slotsQ.data?.slots ?? [];
   const [prices, setPrices] = useState<PriceRow[]>(() =>
     sortPrices(rule?.prices ?? [], data.categories).map((p) => ({ key: nextKey.current++, target: targetOf(p), price: formatMoneyInput(p.price.amount, currencyDigits(p.price.currency), sep) })),
   );
@@ -146,7 +163,9 @@ export function RuleDialog({
   if (!name.trim()) problems.push(t('admin.schedules.problem.name'));
   if (scope !== 'global' && !zoneId) problems.push(t('admin.schedules.problem.zone'));
   if (windowed) problems.push(...windowProblems(win).map((k) => t(k)));
-  if (!playlistId && groupPlaylists.length === 0 && prices.length === 0 && tickerMode === 'keep') problems.push(t('admin.schedules.problem.content'));
+  if (!playlistId && groupPlaylists.length === 0 && prices.length === 0 && tickerMode === 'keep' && images.length === 0) problems.push(t('admin.schedules.problem.content'));
+  const imageSlots = images.map((r) => slotName(r.slot));
+  if (images.some((r, i) => !imageSlots[i] || !r.assetId || imageSlots.indexOf(imageSlots[i]!) !== i)) problems.push(t('admin.schedules.problem.images'));
   if (tickerOn && !tickerText.trim()) problems.push(t('admin.schedules.problem.tickerText'));
   if (!pricesOk) problems.push(t('admin.schedules.problem.prices'));
 
@@ -160,6 +179,7 @@ export function RuleDialog({
       groupPlaylists,
       prices: parsed.map((p): PriceOverride => ({ ...(p.row.target.startsWith('c:') ? { categoryId: p.id } : { productId: p.id }), price: { amount: p.amount ?? 0, currency: p.currency } })),
       ticker: tickerMode === 'show' ? { text: tickerText.trim(), templateId: tickerTemplateId } : tickerMode === 'hide' ? { hide: true, text: '' } : null,
+      images: images.map((r): ImageOverride => ({ slot: slotName(r.slot), assetId: r.assetId })),
       enabled,
     };
     if (rule) await patch(`/api/v1/schedules/${rule.id}`, { ...body, revision: rule.revision });
@@ -178,6 +198,11 @@ export function RuleDialog({
     if (!first) return;
     setPrices((ps) => [...ps, { key: nextKey.current++, target: `p:${first.id}`, price: formatMoneyInput(first.price.amount, currencyDigits(first.price.currency), sep) }]);
   };
+  const addImage = (): void => {
+    const free = slotList.find((s) => !imageSlots.includes(s.name));
+    setImages((rows) => [...rows, { key: nextKey.current++, slot: free?.name ?? '', assetId: '' }]);
+  };
+  const setImage = (key: number, patch: Partial<ImageRow>): void => setImages((rows) => rows.map((r) => (r.key === key ? { ...r, ...patch } : r)));
   // Categories that contain products, in the order of the catalog.
   const priceCategories = catalogOrder(data.categories).filter((c) => productsIn(c.id, data.products, data.categories).length > 0);
   const addCategoryPrice = (): void => {
@@ -325,6 +350,67 @@ export function RuleDialog({
               </tbody>
             </table>
           )}
+        </div>
+        <div className="form rule-images">
+          <div className="rule-prices-head">
+            <h3>{t('admin.schedules.images.title')}</h3>
+            <div className="rule-prices-add">
+              <Button icon={<Plus size={16} />} onClick={addImage}>
+                {t('admin.schedules.images.add')}
+              </Button>
+            </div>
+          </div>
+          <p className="faint">{t('admin.schedules.images.hint')}</p>
+          {images.length === 0 ? (
+            <div className="state state-empty state-compact">{t('admin.schedules.images.empty')}</div>
+          ) : (
+            <table className="table price-table">
+              <thead>
+                <tr>
+                  <th>{t('admin.schedules.images.slot')}</th>
+                  <th>{t('admin.schedules.images.image')}</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {images.map((row) => {
+                  const name = slotName(row.slot);
+                  const known = slotList.find((s) => s.name === name);
+                  return (
+                    <tr key={row.key}>
+                      <td>
+                        <input
+                          className="input"
+                          list="rule-slots"
+                          maxLength={MAX_SLOT_LENGTH}
+                          aria-label={t('admin.schedules.images.slot')}
+                          placeholder={t('admin.schedules.images.slotPlaceholder')}
+                          value={row.slot}
+                          onChange={(e) => setImage(row.key, { slot: e.target.value })}
+                        />
+                        <div className="price-base faint">
+                          {known ? t('admin.schedules.images.usedIn', { names: known.presentations.map((p) => p.name).join(', ') }) : name && slotsQ.data ? t('admin.schedules.images.unknownSlot') : ''}
+                        </div>
+                      </td>
+                      <td>
+                        <MediaPickerButton kind="image" value={row.assetId} onChange={(id) => setImage(row.key, { assetId: id })} />
+                      </td>
+                      <td className="row-actions">
+                        <IconButton label={t('admin.schedules.prices.remove')} onClick={() => setImages((rows) => rows.filter((r) => r.key !== row.key))}>
+                          <Trash2 size={16} />
+                        </IconButton>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
+          <datalist id="rule-slots">
+            {slotList.map((s) => (
+              <option key={s.name} value={s.name} />
+            ))}
+          </datalist>
         </div>
         <div className="form rule-ticker">
           <h3>{t('admin.schedules.ticker.title')}</h3>

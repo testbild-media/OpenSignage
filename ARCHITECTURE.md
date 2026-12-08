@@ -152,7 +152,7 @@ ElementBase { id, type, name, x, y, w, h, rotation, opacity (0..1), locked, hidd
 Element =
   text      { doc: RichDoc, style: TextStyle, valign: "top"|"middle"|"bottom",
               padding: [t,r,b,l], fill?: color, autoShrink: bool }
-| image     { assetId, fit: "contain"|"cover"|"fill" }
+| image     { assetId, fit: "contain"|"cover"|"fill", slot?: placeholder name (§5.4 images) }
 | video     { assetId, fit, loop?: bool (absent = true), muted?: bool (absent = true) }
 | audio     { assetId, loop?: bool (absent = false), volume: 0..1 }
 | shape     { shape: "rect"|"ellipse"|"line"|"arrow", fill?: color,
@@ -212,7 +212,8 @@ Rule { id, revision, name, scope: "zone"|"global"|"default", zoneId?,
                   from?: "YYYY-MM-DD", until?: "YYYY-MM-DD" },
        playlistId?: string, groupPlaylists?: [{ groupId | "ungrouped", playlistId }],
        prices: [{ productId | categoryId, price: Money }],
-       ticker?: { hide?, text, templateId?, template?: TickerTemplate (resolved in manifests) }, enabled }
+       ticker?: { hide?, text, templateId?, template?: TickerTemplate (resolved in manifests) },
+       images?: [{ slot, assetId }], enabled }
 ```
 A rule changes only what it sets – the playlist of all screens, of single
 display groups of its zone (or the screens without group), prices, showing or hiding the
@@ -225,7 +226,23 @@ default rule, the zone's `stateChangedAt` for CLOSED; CLOSED uses the group's ow
 playlist when it has one.
 Ticker: the first active rule with a ticker in the same order as playlists
 (zone window → global window → default) shows it over the zone's screens; none while the
-zone is CLOSED. A rule needs a playlist, a price or a ticker.
+zone is CLOSED. A rule needs a playlist, a price, a ticker or an image.
+Images: an image element with a `slot` (placeholder name, ≤ 60 characters, spaces around it
+do not count) shows the image a rule sets for that name while the rule is active – per
+placeholder the first active rule wins, in the order of prices (zone window → global window
+→ default), also while CLOSED; overlapping rules may not swap the same placeholder
+(`image:<slot>`). Only images can be placeholders (`slot` on other elements:
+`must_be_empty`); a rule image must be an image in the media library (`unknown_asset`,
+`wrong_asset_kind`), each placeholder once per rule, at most 50. Rules keep them in
+`schedule_images` and as `content_refs` (owner type `schedule`), so the media library shows
+the rule as a user and an image in use is not "unused"; deleting the image for good removes
+the swap. Manifests ship the images like slide images and leave out swaps whose image is not
+shippable (in the trash) – the placeholder keeps its own image. The evaluation returns
+`images` (placeholder → asset id); agents send them with `live`, the zone preview with its
+answer. Screens and the zone preview show the swapped image, the editor and thumbnails the
+element's own. `GET /api/v1/schedules/slots` lists the placeholder names of the
+presentations the user can see (drafts) with those presentations, for the rule dialog and
+the editor.
 Resolution (first match wins): 0) zone CLOSED with closed playlist, 1) active zone window
 with valid playlist, 2) active global window with valid playlist, 3) zone default rule with
 valid playlist, 4) nothing → cleared. Price per product: zone window → global window →
@@ -356,7 +373,8 @@ position, items }` (anchor: ms epoch of the timeline start – every screen play
 mod length on the corrected clock; position: the track of a playlist for several screens;
 items: the ids of the items that play now, null = all – items with a time window outside of
 it are left out, §5.3),
-`live { LiveState, prices }` (prices = schedule-effective prices map), `config
+`live { LiveState, prices, ticker, images }` (prices = schedule-effective prices map; images
+= placeholder → asset id of the active rules), `config
 { scaleMode, perf, plasmaShift, showIpOverlay }`, `cmd { name: "reload"|"blackout"|… }`,
 `versionNotice { text? }`, `networkNotice { text? }` (shown until a network change is
 confirmed; names the WebGUI addresses).
@@ -485,7 +503,7 @@ restarted on panic). Pattern to copy: `internal/server/users`.
 | `system` | settings, certificates, backup/restore, storage dashboard | settings |
 | `media` | media_*, blobs, uploads, font_faces | media, content |
 | `content` | presentations*, playlists*, content_refs | content |
-| `catalog` | categories, products, product_variants, zone_product_status, zone_variant_status, zones, ticker_templates, schedule_* | products, zones, live, content |
+| `catalog` | categories, products, product_variants, zone_product_status, zone_variant_status, zones, ticker_templates, schedule_*, content_refs of products and rules | products, zones, live, content |
 | `devices` | devices, pairing_requests, deployments*, device_deployments, live hub, device link | devices |
 | `updates` | releases, update_runs, device_updates, device_platforms, settings.trustedKeys, `<data>/updates/` (incl. `update-state.json`) | updates |
 

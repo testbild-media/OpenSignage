@@ -56,7 +56,7 @@
   "field.out_of_range": "Polje {field} je zunaj dovoljenega obsega.",
   "field.password_too_long": "Geslo je predolgo.",
   "field.password_too_short": "Najmanjše število znakov v geslu: {min}.",
-  "field.playlist_prices_or_ticker_required": "Pravilo potrebuje seznam predvajanja, ceno ali tekoče besedilo.",
+  "field.playlist_prices_or_ticker_required": "Pravilo potrebuje seznam predvajanja, ceno, tekoče besedilo ali sliko.",
   "field.presentation_not_published": "Predstavitev še ni objavljena.",
   "field.required": "Polje {field} je obvezno.",
   "field.single_track_only": "Celotne predstavitve so mogoče samo v seznamih predvajanja za en zaslon.",

@@ -622,6 +622,8 @@ type PlayerLive struct {
 	// Ticker of the active time schedule rule, shown over the content of the zone's
 	// screens (null when no rule shows one).
 	Ticker *PlayerTicker `json:"ticker"`
+	// Images that active rules swap into image placeholders (slot -> asset id).
+	Images map[string]string `json:"images"`
 }
 
 // PlayerTicker is a ticker from a time schedule rule with its resolved style.

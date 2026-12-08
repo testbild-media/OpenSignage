@@ -56,7 +56,7 @@
   "field.out_of_range": "{field}: hodnota je mimo povolený rozsah.",
   "field.password_too_long": "Heslo je příliš dlouhé.",
   "field.password_too_short": "Heslo musí mít alespoň {min} znaků.",
-  "field.playlist_prices_or_ticker_required": "Pravidlo potřebuje playlist, cenu nebo běžící text.",
+  "field.playlist_prices_or_ticker_required": "Pravidlo potřebuje playlist, cenu, běžící text nebo obrázek.",
   "field.presentation_not_published": "Prezentace zatím není publikována.",
   "field.required": "{field}: povinný údaj.",
   "field.single_track_only": "Celé prezentace jsou možné jen v playlistech pro jednu obrazovku.",
