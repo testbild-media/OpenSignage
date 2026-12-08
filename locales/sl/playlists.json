@@ -42,5 +42,6 @@
   "window.hint": "Zunaj časovnega okna se vnos preskoči, drugi vnosi se predvajajo naprej. Ko se časovno okno začne ali konča, se seznam predvajanja začne znova. Časi v časovnem pasu strežnika ({tz}).",
   "window.inactiveNow": "Zunaj časovnega okna: se zdaj ne predvaja",
   "window.label": "Časovno okno",
-  "window.limited": "Samo ob določenih časih"
+  "window.limited": "Samo ob določenih časih",
+  "window.suggested": "Prevzeto iz vnosa »{name}« in postavljeno takoj za njegovo časovno okno."
 }

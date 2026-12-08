@@ -235,6 +235,8 @@
   "schedules.addGlobal": "Добави глобално правило",
   "schedules.addZone": "Добави правило",
   "schedules.always": "Винаги (резервно)",
+  "schedules.copyHint": "Копие на „{name}“ с времеви прозорец непосредствено след оригинала – променете часа или съдържанието и запазете.",
+  "schedules.copyName": "{name} (копие)",
   "schedules.delete": "Изтрий правилото",
   "schedules.deleteConfirm": "Да се изтрие ли правилото „{name}“?",
   "schedules.deleted": "Правилото „{name}“ е изтрито.",

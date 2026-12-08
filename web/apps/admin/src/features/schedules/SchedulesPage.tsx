@@ -2,7 +2,7 @@
 // rule editor, enable/disable and delete.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { Copy, Pencil, Plus, Trash2 } from 'lucide-react';
 import { NO_GROUP_ID, type Rule } from '@opensignage/contracts';
 import { getLanguage } from '@opensignage/i18n';
 import { del, errorText, patch } from '../../lib/api';
@@ -20,7 +20,7 @@ import { RuleDialog, type RuleDialogData } from './RuleDialog';
 import { Timeline, useNowIn } from './WeekTimeline';
 import { formatDate, formatDays, hasPeriod, midnightInfo, nextOccurrence, periodState, weekdayLabels } from './windows';
 
-type Editing = { rule: Rule | null; preset?: { scope: Rule['scope']; zoneId?: string } } | null;
+type Editing = { rule: Rule | null; preset?: { scope: Rule['scope']; zoneId?: string }; copy?: Rule } | null;
 
 /** The period of a dated rule, its state and – for a zone rule – a link to the zone preview at
  *  its next occurrence (to check e.g. a happy hour weeks ahead). */
@@ -54,6 +54,7 @@ function RulesTable({
   playlists,
   zones,
   onEdit,
+  onDuplicate,
   onToggle,
   onDelete,
   busyId,
@@ -65,6 +66,8 @@ function RulesTable({
   playlists: PlaylistSummary[] | undefined;
   zones: Zone[];
   onEdit: (r: Rule) => void;
+  /** A new rule as a copy, its window right after the original's. */
+  onDuplicate: (r: Rule) => void;
   onToggle: (r: Rule) => void;
   onDelete: (r: Rule) => void;
   busyId: string | null;
@@ -170,6 +173,11 @@ function RulesTable({
                     <IconButton label={t('common.action.edit')} onClick={() => onEdit(r)}>
                       <Pencil size={16} />
                     </IconButton>
+                    {r.window && (
+                      <IconButton label={t('editor.duplicate')} onClick={() => onDuplicate(r)}>
+                        <Copy size={16} />
+                      </IconButton>
+                    )}
                     <IconButton label={t('common.action.delete')} disabled={deleting} onClick={() => onDelete(r)}>
                       <Trash2 size={16} />
                     </IconButton>
@@ -270,6 +278,9 @@ export function SchedulesPage() {
     playlists: playlistsQ.data?.playlists,
     zones,
     onEdit: open,
+    onDuplicate: (r: Rule) => {
+      if (canEdit(r)) setEditing({ rule: null, copy: r });
+    },
     canEdit,
     onToggle: (r: Rule) => void toggle.run(r),
     onDelete: (r: Rule) => void remove.run(r),
@@ -369,6 +380,7 @@ export function SchedulesPage() {
         <RuleDialog
           rule={editing.rule}
           preset={editing.preset}
+          copy={editing.copy}
           data={dialogData}
           onClose={close}
           onSaved={() => {

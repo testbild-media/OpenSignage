@@ -235,6 +235,8 @@
   "schedules.addGlobal": "Pridėti bendrąją taisyklę",
   "schedules.addZone": "Pridėti taisyklę",
   "schedules.always": "Visada (atsarginė)",
+  "schedules.copyHint": "„{name}“ kopija, kurios laiko intervalas iškart po originalo – pakeiskite laiką arba turinį ir išsaugokite.",
+  "schedules.copyName": "{name} (kopija)",
   "schedules.delete": "Ištrinti taisyklę",
   "schedules.deleteConfirm": "Ištrinti taisyklę „{name}“?",
   "schedules.deleted": "Taisyklė „{name}“ ištrinta.",

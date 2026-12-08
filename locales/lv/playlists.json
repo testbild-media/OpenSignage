@@ -42,5 +42,6 @@
   "window.hint": "Ārpus laika loga ieraksts tiek izlaists, pārējie ieraksti turpina darboties. Kad laika logs sākas vai beidzas, atskaņošanas saraksts sākas no sākuma. Laiki servera laika joslā ({tz}).",
   "window.inactiveNow": "Ārpus laika loga: tagad netiek rādīts",
   "window.label": "Laika logs",
-  "window.limited": "Tikai noteiktos laikos"
+  "window.limited": "Tikai noteiktos laikos",
+  "window.suggested": "Pārņemts no ieraksta “{name}” un novietots tieši pēc tā laika loga."
 }

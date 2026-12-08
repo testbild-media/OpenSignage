@@ -42,5 +42,6 @@
   "window.hint": "Taobh amuigh den fhuinneog ama scipeáiltear an iontráil; leanann na hiontrálacha eile ar aghaidh. Nuair a thosaíonn nó a chríochnaíonn fuinneog ama, tosaíonn an seinmliosta arís ón tús. Amanna i gcrios ama an fhreastalaí ({tz}).",
   "window.inactiveNow": "Taobh amuigh dá fuinneog ama: níl sí á seinm anois",
   "window.label": "Fuinneog ama",
-  "window.limited": "Ag amanna áirithe amháin"
+  "window.limited": "Ag amanna áirithe amháin",
+  "window.suggested": "Tógtha ón iontráil “{name}” agus curtha díreach i ndiaidh a fuinneoige ama."
 }

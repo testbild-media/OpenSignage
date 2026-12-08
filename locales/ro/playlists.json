@@ -42,5 +42,6 @@
   "window.hint": "În afara intervalului orar, elementul este sărit; celelalte elemente continuă. Când un interval orar începe sau se termină, lista de redare reîncepe de la început. Ore în fusul orar al serverului ({tz}).",
   "window.inactiveNow": "În afara intervalului orar: nu rulează acum",
   "window.label": "Interval orar",
-  "window.limited": "Doar la anumite ore"
+  "window.limited": "Doar la anumite ore",
+  "window.suggested": "Preluat de la elementul „{name}” și plasat imediat după intervalul său orar."
 }

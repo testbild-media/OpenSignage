@@ -235,6 +235,8 @@
   "schedules.addGlobal": "Globale Regel hinzufügen",
   "schedules.addZone": "Regel hinzufügen",
   "schedules.always": "Immer (Rückfall)",
+  "schedules.copyHint": "Kopie von „{name}“, das Zeitfenster direkt dahinter gelegt – Uhrzeit oder Inhalt anpassen und speichern.",
+  "schedules.copyName": "{name} (Kopie)",
   "schedules.delete": "Regel löschen",
   "schedules.deleteConfirm": "Die Regel „{name}“ löschen?",
   "schedules.deleted": "Regel „{name}“ gelöscht.",

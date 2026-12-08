@@ -235,6 +235,8 @@
   "schedules.addGlobal": "Lisa globaalne reegel",
   "schedules.addZone": "Lisa reegel",
   "schedules.always": "Alati (varulahendus)",
+  "schedules.copyHint": "„{name}“ koopia, mille ajaaken on kohe originaali järel – muutke kellaaega või sisu ja salvestage.",
+  "schedules.copyName": "{name} (koopia)",
   "schedules.delete": "Kustuta reegel",
   "schedules.deleteConfirm": "Kas kustutada reegel „{name}“?",
   "schedules.deleted": "Reegel „{name}“ on kustutatud.",

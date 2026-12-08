@@ -42,5 +42,6 @@
   "window.hint": "Aikaikkunan ulkopuolella kohde ohitetaan, muut kohteet jatkuvat. Kun aikaikkuna alkaa tai päättyy, soittolista alkaa alusta. Kellonajat palvelimen aikavyöhykkeellä ({tz}).",
   "window.inactiveNow": "Aikaikkunan ulkopuolella: ei toisteta nyt",
   "window.label": "Aikaikkuna",
-  "window.limited": "Vain tiettyinä aikoina"
+  "window.limited": "Vain tiettyinä aikoina",
+  "window.suggested": "Otettu kohteesta ”{name}” ja sijoitettu heti sen aikaikkunan jälkeen."
 }

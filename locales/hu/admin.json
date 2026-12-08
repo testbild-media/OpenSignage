@@ -235,6 +235,8 @@
   "schedules.addGlobal": "Globális szabály hozzáadása",
   "schedules.addZone": "Szabály hozzáadása",
   "schedules.always": "Mindig (tartalék)",
+  "schedules.copyHint": "„{name}” másolata, az időablak közvetlenül az eredeti után – módosítsa az időpontot vagy a tartalmat, majd mentse.",
+  "schedules.copyName": "{name} (másolat)",
   "schedules.delete": "Szabály törlése",
   "schedules.deleteConfirm": "Törli a szabályt: „{name}”?",
   "schedules.deleted": "A szabály törölve: „{name}”.",

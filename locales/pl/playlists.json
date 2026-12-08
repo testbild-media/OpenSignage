@@ -42,5 +42,6 @@
   "window.hint": "Poza oknem czasowym pozycja jest pomijana, pozostałe pozycje są odtwarzane dalej. Gdy okno czasowe się zaczyna lub kończy, playlista zaczyna od początku. Godziny w strefie czasowej serwera ({tz}).",
   "window.inactiveNow": "Poza oknem czasowym: teraz nieodtwarzana",
   "window.label": "Okno czasowe",
-  "window.limited": "Tylko w określonych godzinach"
+  "window.limited": "Tylko w określonych godzinach",
+  "window.suggested": "Przejęto z pozycji „{name}” i umieszczono tuż po jej oknie czasowym."
 }

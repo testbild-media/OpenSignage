@@ -235,6 +235,8 @@
   "schedules.addGlobal": "Adaugă regulă globală",
   "schedules.addZone": "Adaugă regulă",
   "schedules.always": "Întotdeauna (rezervă)",
+  "schedules.copyHint": "Copie a „{name}” cu intervalul orar imediat după original – modificați ora sau conținutul și salvați.",
+  "schedules.copyName": "{name} (copie)",
   "schedules.delete": "Șterge regula",
   "schedules.deleteConfirm": "Ștergeți regula „{name}”?",
   "schedules.deleted": "Regula „{name}” a fost ștearsă.",

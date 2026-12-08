@@ -235,6 +235,8 @@
   "schedules.addGlobal": "Add global rule",
   "schedules.addZone": "Add rule",
   "schedules.always": "Always (fallback)",
+  "schedules.copyHint": "Copy of “{name}” with its time window right after the original – change the time or what it changes, then save.",
+  "schedules.copyName": "{name} (copy)",
   "schedules.delete": "Delete rule",
   "schedules.deleteConfirm": "Delete the rule “{name}”?",
   "schedules.deleted": "Rule “{name}” deleted.",

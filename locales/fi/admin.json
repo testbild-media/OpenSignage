@@ -235,6 +235,8 @@
   "schedules.addGlobal": "Lisää yleinen sääntö",
   "schedules.addZone": "Lisää sääntö",
   "schedules.always": "Aina (varavaihtoehto)",
+  "schedules.copyHint": "Kopio säännöstä ”{name}”, aikaikkuna heti alkuperäisen jälkeen – muuta kellonaikaa tai sisältöä ja tallenna.",
+  "schedules.copyName": "{name} (kopio)",
   "schedules.delete": "Poista sääntö",
   "schedules.deleteConfirm": "Poistetaanko sääntö ”{name}”?",
   "schedules.deleted": "Sääntö ”{name}” poistettu.",

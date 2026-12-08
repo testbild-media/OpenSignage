@@ -235,6 +235,8 @@
   "schedules.addGlobal": "Ajouter une règle globale",
   "schedules.addZone": "Ajouter une règle",
   "schedules.always": "Toujours (solution de repli)",
+  "schedules.copyHint": "Copie de « {name} » avec la plage horaire juste après l’original – modifiez l’heure ou le contenu, puis enregistrez.",
+  "schedules.copyName": "{name} (copie)",
   "schedules.delete": "Supprimer la règle",
   "schedules.deleteConfirm": "Supprimer la règle « {name} » ?",
   "schedules.deleted": "Règle « {name} » supprimée.",

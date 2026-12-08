@@ -100,8 +100,11 @@ Outside its window the entry is skipped and the others keep playing. Example: th
 always, and after it the special of the hour – one entry per special, each with its hour.
 When a window starts or ends, the playlist starts over from its first entry that plays, on
 all screens at the same moment. The clock badge of an entry is green while its window
-applies. The zones that show the playlist need no rule per hour: one rule (e.g. the default
-rule of each zone) is enough, and every zone with this playlist follows the same windows.
+applies. A new window starts right after the window of the entry before it (same length,
+e.g. 19:00–20:00 after 18:00–19:00), so for a special per hour only the time of the last one
+needs a look. The zones that show the playlist need no rule per hour: one rule (e.g. the
+default rule of each zone) is enough, and every zone with this playlist follows the same
+windows.
 When every entry has a window and none applies, the screen stays black.
 
 ## Time schedules
@@ -134,6 +137,10 @@ of that name in the presentations of the zone shows the image; outside the rules
 of the presentation itself appears. The editor always shows the presentation's own image,
 the zone preview and the screens the swapped one. The media library lists the rule as a user
 of the image.
+
+*Duplicate* (copy icon in the rules table) opens a new rule with everything of the original
+and its time window right after the original's – one rule per hour needs only a new image or
+playlist.
 
 For each of these things the first active rule wins in this order: zone window → global
 window → default rule. Rules may overlap as long as they do not change the same thing. A

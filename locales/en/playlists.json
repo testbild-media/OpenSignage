@@ -42,5 +42,6 @@
   "window.hint": "Outside the time window the entry is skipped; the other entries keep playing. When a time window starts or ends, the playlist starts over. Times in the server's time zone ({tz}).",
   "window.inactiveNow": "Outside its time window: not playing now",
   "window.label": "Time window",
-  "window.limited": "Only at certain times"
+  "window.limited": "Only at certain times",
+  "window.suggested": "Taken from the entry “{name}” and placed right after its window."
 }

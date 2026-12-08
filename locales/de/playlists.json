@@ -42,5 +42,6 @@
   "window.hint": "Außerhalb des Zeitfensters wird der Eintrag übersprungen, die anderen Einträge laufen weiter. Beginnt oder endet ein Zeitfenster, startet die Playlist von vorn. Uhrzeiten in der Zeitzone des Servers ({tz}).",
   "window.inactiveNow": "Außerhalb des Zeitfensters: läuft gerade nicht",
   "window.label": "Zeitfenster",
-  "window.limited": "Nur zu bestimmten Zeiten"
+  "window.limited": "Nur zu bestimmten Zeiten",
+  "window.suggested": "Vom Eintrag „{name}“ übernommen und direkt dahinter gelegt."
 }

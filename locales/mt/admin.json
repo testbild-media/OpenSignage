@@ -235,6 +235,8 @@
   "schedules.addGlobal": "Żid regola globali",
   "schedules.addZone": "Żid regola",
   "schedules.always": "Dejjem (riżerva)",
+  "schedules.copyHint": "Kopja ta’ “{name}” bl-intervall tal-ħin eżatt wara l-oriġinal – ibdel il-ħin jew il-kontenut u ssejvja.",
+  "schedules.copyName": "{name} (kopja)",
   "schedules.delete": "Ħassar ir-regola",
   "schedules.deleteConfirm": "Tħassar ir-regola “{name}”?",
   "schedules.deleted": "Ir-regola “{name}” tħassret.",

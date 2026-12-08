@@ -42,5 +42,6 @@
   "window.hint": "Fuera de la franja horaria el elemento se omite; los demás elementos siguen reproduciéndose. Cuando una franja horaria empieza o termina, la lista de reproducción vuelve a empezar. Horas en la zona horaria del servidor ({tz}).",
   "window.inactiveNow": "Fuera de su franja horaria: no se reproduce ahora",
   "window.label": "Franja horaria",
-  "window.limited": "Solo a ciertas horas"
+  "window.limited": "Solo a ciertas horas",
+  "window.suggested": "Tomado del elemento «{name}» y colocado justo después de su franja horaria."
 }

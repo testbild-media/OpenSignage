@@ -42,5 +42,6 @@
   "window.hint": "Fuori dalla fascia oraria la voce viene saltata; le altre voci continuano. Quando una fascia oraria inizia o finisce, la playlist riparte dall’inizio. Orari nel fuso orario del server ({tz}).",
   "window.inactiveNow": "Fuori dalla sua fascia oraria: non in riproduzione ora",
   "window.label": "Fascia oraria",
-  "window.limited": "Solo in determinati orari"
+  "window.limited": "Solo in determinati orari",
+  "window.suggested": "Ripreso dalla voce «{name}» e posto subito dopo la sua fascia oraria."
 }

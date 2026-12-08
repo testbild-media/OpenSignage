@@ -235,6 +235,8 @@
   "schedules.addGlobal": "Προσθήκη καθολικού κανόνα",
   "schedules.addZone": "Προσθήκη κανόνα",
   "schedules.always": "Πάντα (εφεδρικά)",
+  "schedules.copyHint": "Αντίγραφο του «{name}» με το χρονικό παράθυρο αμέσως μετά το πρωτότυπο – αλλάξτε την ώρα ή το περιεχόμενο και αποθηκεύστε.",
+  "schedules.copyName": "{name} (αντίγραφο)",
   "schedules.delete": "Διαγραφή κανόνα",
   "schedules.deleteConfirm": "Διαγραφή του κανόνα «{name}»;",
   "schedules.deleted": "Ο κανόνας «{name}» διαγράφηκε.",

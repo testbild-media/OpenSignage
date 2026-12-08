@@ -42,5 +42,6 @@
   "window.hint": "Už laiko intervalo ribų įrašas praleidžiamas, kiti įrašai rodomi toliau. Kai laiko intervalas prasideda arba baigiasi, grojaraštis pradedamas iš naujo. Laikas pagal serverio laiko juostą ({tz}).",
   "window.inactiveNow": "Už laiko intervalo ribų: dabar nerodomas",
   "window.label": "Laiko intervalas",
-  "window.limited": "Tik tam tikru laiku"
+  "window.limited": "Tik tam tikru laiku",
+  "window.suggested": "Paimta iš įrašo „{name}“ ir įdėta iškart po jo laiko intervalo."
 }

@@ -235,6 +235,8 @@
   "schedules.addGlobal": "Tilføj global regel",
   "schedules.addZone": "Tilføj regel",
   "schedules.always": "Altid (reserve)",
+  "schedules.copyHint": "Kopi af “{name}” med tidsvinduet lige efter originalen – ret tidspunktet eller indholdet, og gem.",
+  "schedules.copyName": "{name} (kopi)",
   "schedules.delete": "Slet regel",
   "schedules.deleteConfirm": "Vil du slette reglen »{name}«?",
   "schedules.deleted": "Reglen »{name}« er slettet.",

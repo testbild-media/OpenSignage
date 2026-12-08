@@ -12,7 +12,7 @@ import { Badge, Button, DataState, Dialog, ErrorText, Field, IconButton, PageHea
 import { Segmented } from '../../components/controls';
 import { useSession } from '../../lib/session';
 import { WindowFields, draftWindow, windowDraft, windowProblems } from '../schedules/WindowFields';
-import { activeAt, weekdayLabels, windowSummary } from '../schedules/windows';
+import { activeAt, followingWindow, weekdayLabels, windowSummary } from '../schedules/windows';
 import { newId } from '../presentations/editor/store';
 import { MediaBrowser } from '../../components/MediaPicker';
 import { CopyForZoneButton } from '../../components/CopyForZone';
@@ -278,6 +278,7 @@ function ItemDialog({
   pass,
   defaultMs,
   tracks,
+  suggest,
   onSave,
   onClose,
 }: {
@@ -286,6 +287,8 @@ function ItemDialog({
   pass?: ItemPass;
   defaultMs: number;
   tracks: number;
+  /** Window for an entry without one: right after the window of the entry before it. */
+  suggest?: { window: Window; from: string };
   onSave: (i: PlaylistItem) => void;
   onClose: () => void;
 }) {
@@ -297,7 +300,7 @@ function ItemDialog({
   const modes = allowedModes(it.kind, mediaKind, tracks);
   // Time window: the entry plays only inside it (the others keep playing).
   const [limited, setLimited] = useState(!!item.window);
-  const [win, setWin] = useState(() => windowDraft(item.window, '18:00', '19:00'));
+  const [win, setWin] = useState(() => windowDraft(item.window ?? suggest?.window, '18:00', '19:00'));
   const { server } = useSession();
   const problems = limited ? windowProblems(win).map((k) => t(k)) : [];
   const done = (): void => {
@@ -368,6 +371,7 @@ function ItemDialog({
             />
           </div>
         </Field>
+        {limited && !item.window && suggest && <div className="faint">{t('playlists.window.suggested', { name: suggest.from })}</div>}
         {limited && <WindowFields value={win} onChange={setWin} />}
         {problems.length > 0 && (
           <ul className="rule-problems">
@@ -496,6 +500,15 @@ function PlaylistEditor() {
     setDirty(true);
   };
   const defaults: Defaults['defaults'] = settings.data?.defaults ?? { mode: 'duration', durationMs: 10000, repeat: 1, fit: 'contain' };
+  // An entry that gets a window starts right after the entry before it with a window (else
+  // after the last one): specials that change every hour need only the next entry.
+  const suggestFor = (it: PlaylistItem): { window: Window; from: string } | undefined => {
+    if (!doc) return undefined;
+    const at = doc.items.findIndex((x) => x.id === it.id);
+    const others = doc.items.filter((x) => x.id !== it.id && x.window);
+    const src = [...doc.items.slice(0, Math.max(0, at))].reverse().find((x) => x.window) ?? others[others.length - 1];
+    return src?.window ? { window: followingWindow(src.window), from: names[src.refId]?.name ?? '' } : undefined;
+  };
   const tracks = doc?.screens && doc.screens > 1 ? doc.screens : 1;
   const add = (p: Exclude<DragPayload, { move: string }>, at?: number): void => {
     if (tracks > 1 && p.kind === 'presentation') {
@@ -785,6 +798,7 @@ function PlaylistEditor() {
           pass={detail.itemPasses?.[editing.id]}
           defaultMs={defaults.durationMs}
           tracks={tracks}
+          suggest={suggestFor(editing)}
           onClose={() => setEditing(null)}
           onSave={(next) => {
             update((d) => {

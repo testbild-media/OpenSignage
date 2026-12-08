@@ -20,6 +20,7 @@ import { TickerPreview } from '../zones/TickerPreview';
 import { MediaPickerButton } from '../presentations/editor/pickers';
 import { catalogOrder, moneyRange, productsIn, sortPrices, targetOf } from './prices';
 import { WindowFields, draftWindow, windowDraft, windowProblems } from './WindowFields';
+import { followingWindow } from './windows';
 
 type Scope = Rule['scope'];
 type TickerMode = 'keep' | 'show' | 'hide';
@@ -98,12 +99,15 @@ function PriceTargetSelect({ value, products, categories, used, onChange, label,
 export function RuleDialog({
   rule,
   preset,
+  copy,
   data,
   onClose,
   onSaved,
 }: {
   rule: Rule | null;
   preset?: { scope: Scope; zoneId?: string };
+  /** A new rule as a copy of this one, its window right after the original's. */
+  copy?: Rule;
   data: RuleDialogData;
   onClose: () => void;
   onSaved: () => void;
@@ -118,23 +122,25 @@ export function RuleDialog({
   const productById = useMemo(() => new Map([...data.archivedProducts, ...data.products].map((p) => [p.id, p])), [data.products, data.archivedProducts]);
   const nextKey = useRef(1);
 
-  const [name, setName] = useState(rule?.name ?? '');
-  const [scope, setScope] = useState<Scope>(rule?.scope ?? preset?.scope ?? 'zone');
-  const [zoneId, setZoneId] = useState(rule?.zoneId ?? preset?.zoneId ?? data.zones[0]?.id ?? '');
-  const [win, setWin] = useState(() => windowDraft(rule?.window, '17:00', '19:00'));
-  const [playlistId, setPlaylistId] = useState(rule?.playlistId ?? '');
-  const [enabled, setEnabled] = useState(rule?.enabled ?? true);
-  const [tickerMode, setTickerMode] = useState<TickerMode>(rule?.ticker ? (rule.ticker.hide ? 'hide' : 'show') : 'keep');
+  // A copy starts with everything of the original, its window right after the original's.
+  const src = rule ?? copy ?? null;
+  const [name, setName] = useState(copy ? t('admin.schedules.copyName', { name: copy.name }) : (rule?.name ?? ''));
+  const [scope, setScope] = useState<Scope>(src?.scope ?? preset?.scope ?? 'zone');
+  const [zoneId, setZoneId] = useState(src?.zoneId ?? preset?.zoneId ?? data.zones[0]?.id ?? '');
+  const [win, setWin] = useState(() => windowDraft(copy?.window ? followingWindow(copy.window) : rule?.window, '17:00', '19:00'));
+  const [playlistId, setPlaylistId] = useState(src?.playlistId ?? '');
+  const [enabled, setEnabled] = useState(src?.enabled ?? true);
+  const [tickerMode, setTickerMode] = useState<TickerMode>(src?.ticker ? (src.ticker.hide ? 'hide' : 'show') : 'keep');
   const tickerOn = tickerMode === 'show';
-  const [groupPls, setGroupPls] = useState<Record<string, string>>(() => Object.fromEntries((rule?.groupPlaylists ?? []).map((g) => [g.groupId, g.playlistId])));
-  const [tickerText, setTickerText] = useState(rule?.ticker?.text ?? '');
-  const [tickerTemplateId, setTickerTemplateId] = useState(rule?.ticker?.templateId ?? '');
-  // Whole categories first (in the order of the catalog), then single products.
-  const [images, setImages] = useState<ImageRow[]>(() => (rule?.images ?? []).map((im) => ({ key: nextKey.current++, slot: im.slot, assetId: im.assetId })));
+  const [groupPls, setGroupPls] = useState<Record<string, string>>(() => Object.fromEntries((src?.groupPlaylists ?? []).map((g) => [g.groupId, g.playlistId])));
+  const [tickerText, setTickerText] = useState(src?.ticker?.text ?? '');
+  const [tickerTemplateId, setTickerTemplateId] = useState(src?.ticker?.templateId ?? '');
+  const [images, setImages] = useState<ImageRow[]>(() => (src?.images ?? []).map((im) => ({ key: nextKey.current++, slot: im.slot, assetId: im.assetId })));
   const slotsQ = useQuery<{ slots: SlotInfo[] }>('/api/v1/schedules/slots');
   const slotList = slotsQ.data?.slots ?? [];
+  // Whole categories first (in the order of the catalog), then single products.
   const [prices, setPrices] = useState<PriceRow[]>(() =>
-    sortPrices(rule?.prices ?? [], data.categories).map((p) => ({ key: nextKey.current++, target: targetOf(p), price: formatMoneyInput(p.price.amount, currencyDigits(p.price.currency), sep) })),
+    sortPrices(src?.prices ?? [], data.categories).map((p) => ({ key: nextKey.current++, target: targetOf(p), price: formatMoneyInput(p.price.amount, currencyDigits(p.price.currency), sep) })),
   );
 
   const windowed = scope !== 'default';
@@ -234,6 +240,7 @@ export function RuleDialog({
         }}
       >
         <div className="form">
+          {copy && <div className="midnight-hint">{t('admin.schedules.copyHint', { name: copy.name })}</div>}
           <TextInput label={t('admin.schedules.field.name')} value={name} maxLength={200} placeholder={t('admin.schedules.namePlaceholder')} onChange={(e) => setName(e.target.value)} />
           <Field label={t('admin.schedules.field.scope')} hint={t(`admin.schedules.scopeHint.${scope}`)}>
             <div>

@@ -42,5 +42,6 @@
   "window.hint": "Mimo časové okno se položka přeskočí, ostatní položky běží dál. Když časové okno začne nebo skončí, playlist začne znovu od začátku. Časy v časovém pásmu serveru ({tz}).",
   "window.inactiveNow": "Mimo časové okno: právě neběží",
   "window.label": "Časové okno",
-  "window.limited": "Jen v určitých časech"
+  "window.limited": "Jen v určitých časech",
+  "window.suggested": "Převzato z položky „{name}“ a umístěno hned za její časové okno."
 }

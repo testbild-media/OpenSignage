@@ -42,5 +42,6 @@
   "window.hint": "Izvan vremenskog prozora stavka se preskače, a ostale stavke se nastavljaju reproducirati. Kad vremenski prozor počne ili završi, popis za reprodukciju počinje ispočetka. Vremena u vremenskoj zoni poslužitelja ({tz}).",
   "window.inactiveNow": "Izvan vremenskog prozora: trenutačno se ne reproducira",
   "window.label": "Vremenski prozor",
-  "window.limited": "Samo u određeno vrijeme"
+  "window.limited": "Samo u određeno vrijeme",
+  "window.suggested": "Preuzeto iz stavke „{name}” i postavljeno odmah nakon njezina vremenskog prozora."
 }

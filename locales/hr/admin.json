@@ -235,6 +235,8 @@
   "schedules.addGlobal": "Dodaj globalno pravilo",
   "schedules.addZone": "Dodaj pravilo",
   "schedules.always": "Uvijek (rezervno)",
+  "schedules.copyHint": "Kopija pravila „{name}” s vremenskim prozorom odmah nakon izvornika – promijenite vrijeme ili sadržaj i spremite.",
+  "schedules.copyName": "{name} (kopija)",
   "schedules.delete": "Izbriši pravilo",
   "schedules.deleteConfirm": "Izbrisati pravilo „{name}”?",
   "schedules.deleted": "Pravilo „{name}” je izbrisano.",

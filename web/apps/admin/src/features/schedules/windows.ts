@@ -210,3 +210,24 @@ export function windowSummary(w: Window, lang: string, labels: Record<number, st
   if (!hasPeriod(w)) return text;
   return `${text} · ${w.from ? formatDate(w.from, lang) : '…'}–${w.until ? formatDate(w.until, lang) : '…'}`;
 }
+
+/**
+ * The window right after another one, of the same length – the next hour for specials that
+ * change every hour. When it starts at or after midnight, it starts on the next day (the
+ * weekdays and the period move along).
+ */
+export function followingWindow(w: Window): Window {
+  const s = parseHHMM(w.start);
+  const len = windowLength(w.start, w.end);
+  if (s === null || len <= 0) return { ...w, days: [...w.days] };
+  const at = s + len;
+  const next = at >= DAY_MINUTES;
+  const out: Window = {
+    days: next ? [...new Set(w.days.map(nextDay))].sort((a, b) => a - b) : [...w.days],
+    start: formatHHMM(at),
+    end: formatHHMM(at + len),
+  };
+  if (w.from) out.from = next ? addDays(w.from, 1) : w.from;
+  if (w.until) out.until = next ? addDays(w.until, 1) : w.until;
+  return out;
+}

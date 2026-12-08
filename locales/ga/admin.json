@@ -235,6 +235,8 @@
   "schedules.addGlobal": "Cuir riail dhomhanda leis",
   "schedules.addZone": "Cuir riail leis",
   "schedules.always": "I gcónaí (cúltaca)",
+  "schedules.copyHint": "Cóip de “{name}” agus a fuinneog ama díreach i ndiaidh an bhunleagain – athraigh an t-am nó an t-ábhar agus sábháil.",
+  "schedules.copyName": "{name} (cóip)",
   "schedules.delete": "Scrios an riail",
   "schedules.deleteConfirm": "Scrios an riail “{name}”?",
   "schedules.deleted": "Scriosadh an riail “{name}”.",

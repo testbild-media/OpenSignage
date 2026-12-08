@@ -235,6 +235,8 @@
   "schedules.addGlobal": "Lägg till global regel",
   "schedules.addZone": "Lägg till regel",
   "schedules.always": "Alltid (reserv)",
+  "schedules.copyHint": "Kopia av ”{name}” med tidsfönstret direkt efter originalet – ändra tiden eller innehållet och spara.",
+  "schedules.copyName": "{name} (kopia)",
   "schedules.delete": "Ta bort regel",
   "schedules.deleteConfirm": "Ta bort regeln ”{name}”?",
   "schedules.deleted": "Regeln ”{name}” har tagits bort.",

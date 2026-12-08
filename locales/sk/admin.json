@@ -235,6 +235,8 @@
   "schedules.addGlobal": "Pridať globálne pravidlo",
   "schedules.addZone": "Pridať pravidlo",
   "schedules.always": "Vždy (záložné)",
+  "schedules.copyHint": "Kópia „{name}“ s časovým oknom hneď za originálom – upravte čas alebo obsah a uložte.",
+  "schedules.copyName": "{name} (kópia)",
   "schedules.delete": "Odstrániť pravidlo",
   "schedules.deleteConfirm": "Odstrániť pravidlo „{name}“?",
   "schedules.deleted": "Pravidlo „{name}“ bolo odstránené.",

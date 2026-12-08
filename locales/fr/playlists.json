@@ -42,5 +42,6 @@
   "window.hint": "En dehors de la plage horaire, l’élément est ignoré ; les autres éléments continuent. Quand une plage horaire commence ou se termine, la liste de lecture reprend depuis le début. Heures dans le fuseau horaire du serveur ({tz}).",
   "window.inactiveNow": "Hors de sa plage horaire : pas diffusé en ce moment",
   "window.label": "Plage horaire",
-  "window.limited": "Seulement à certaines heures"
+  "window.limited": "Seulement à certaines heures",
+  "window.suggested": "Repris de l’élément « {name} » et placé juste après sa plage horaire."
 }

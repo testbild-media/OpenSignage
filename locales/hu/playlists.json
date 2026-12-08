@@ -42,5 +42,6 @@
   "window.hint": "Az időablakon kívül az elem kimarad, a többi elem tovább fut. Amikor egy időablak kezdődik vagy véget ér, a lejátszási lista elölről indul. Időpontok a szerver időzónájában ({tz}).",
   "window.inactiveNow": "Az időablakán kívül: most nem fut",
   "window.label": "Időablak",
-  "window.limited": "Csak bizonyos időpontokban"
+  "window.limited": "Csak bizonyos időpontokban",
+  "window.suggested": "Átvéve a(z) „{name}” elemtől, és közvetlenül az időablaka után helyezve."
 }

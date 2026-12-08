@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   activeAt,
   addDays,
+  followingWindow,
   dayRanges,
   formatDays,
   inPeriod,
@@ -175,5 +176,24 @@ describe('a window at an instant (playlist items)', () => {
     const labels = weekdayLabels('en');
     expect(windowSummary({ days: [5, 6], start: '18:00', end: '19:00' }, 'en', labels)).toBe('Fri, Sat 18:00–19:00');
     expect(windowSummary({ days: [1, 2, 3, 4, 5], start: '18:00', end: '19:00', from: '2026-12-11' }, 'de', weekdayLabels('de'))).toBe('Mo–Fr 18:00–19:00 · 11.12.2026–…');
+  });
+});
+
+describe('the window right after another one', () => {
+  it('follows with the same length', () => {
+    expect(followingWindow({ days: [5, 6], start: '18:00', end: '19:00' })).toEqual({ days: [5, 6], start: '19:00', end: '20:00' });
+    expect(followingWindow({ days: [1], start: '17:30', end: '19:00' })).toEqual({ days: [1], start: '19:00', end: '20:30' });
+  });
+  it('moves to the next day after midnight, with its weekdays and period', () => {
+    expect(followingWindow({ days: [5, 7], start: '23:00', end: '00:00' })).toEqual({ days: [1, 6], start: '00:00', end: '01:00' });
+    expect(followingWindow({ days: [5], start: '22:00', end: '02:00', from: '2026-12-11', until: '2026-12-18' })).toEqual({
+      days: [6],
+      start: '02:00',
+      end: '06:00',
+      from: '2026-12-12',
+      until: '2026-12-19',
+    });
+    // Across midnight but the next one starts the same night: still the start day.
+    expect(followingWindow({ days: [5], start: '20:00', end: '22:00', until: '2026-12-11' })).toEqual({ days: [5], start: '22:00', end: '00:00', until: '2026-12-11' });
   });
 });

@@ -42,5 +42,6 @@
   "window.hint": "Barra mill-intervall tal-ħin, id-daħla tinqabeż; id-daħliet l-oħra jkomplu. Meta intervall tal-ħin jibda jew jispiċċa, il-playlist terġa’ tibda mill-bidu. Il-ħinijiet huma fiż-żona tal-ħin tas-server ({tz}).",
   "window.inactiveNow": "Barra mill-intervall tal-ħin tagħha: mhix qed tintwera issa",
   "window.label": "Intervall tal-ħin",
-  "window.limited": "Biss f’ċerti ħinijiet"
+  "window.limited": "Biss f’ċerti ħinijiet",
+  "window.suggested": "Meħud mid-daħla “{name}” u mqiegħed eżatt wara l-intervall tal-ħin tagħha."
 }

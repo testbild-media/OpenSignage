@@ -42,5 +42,6 @@
   "window.hint": "Uden for tidsvinduet springes posten over, de andre poster kører videre. Når et tidsvindue starter eller slutter, starter afspilningslisten forfra. Tidspunkter i serverens tidszone ({tz}).",
   "window.inactiveNow": "Uden for tidsvinduet: kører ikke nu",
   "window.label": "Tidsvindue",
-  "window.limited": "Kun på bestemte tidspunkter"
+  "window.limited": "Kun på bestemte tidspunkter",
+  "window.suggested": "Overtaget fra posten “{name}” og lagt lige efter dens tidsvindue."
 }

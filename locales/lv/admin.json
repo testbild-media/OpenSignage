@@ -235,6 +235,8 @@
   "schedules.addGlobal": "Pievienot globālu kārtulu",
   "schedules.addZone": "Pievienot kārtulu",
   "schedules.always": "Vienmēr (rezerves)",
+  "schedules.copyHint": "“{name}” kopija ar laika logu tieši pēc oriģināla – mainiet laiku vai saturu un saglabājiet.",
+  "schedules.copyName": "{name} (kopija)",
   "schedules.delete": "Dzēst kārtulu",
   "schedules.deleteConfirm": "Vai dzēst kārtulu „{name}“?",
   "schedules.deleted": "Kārtula „{name}“ izdzēsta.",

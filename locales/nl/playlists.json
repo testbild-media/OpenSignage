@@ -42,5 +42,6 @@
   "window.hint": "Buiten het tijdvenster wordt het item overgeslagen; de andere items spelen verder. Als een tijdvenster begint of eindigt, begint de afspeellijst opnieuw. Tijden in de tijdzone van de server ({tz}).",
   "window.inactiveNow": "Buiten het tijdvenster: speelt nu niet",
   "window.label": "Tijdvenster",
-  "window.limited": "Alleen op bepaalde tijden"
+  "window.limited": "Alleen op bepaalde tijden",
+  "window.suggested": "Overgenomen van het item ‘{name}’ en direct na het tijdvenster ervan geplaatst."
 }

@@ -42,5 +42,6 @@
   "window.hint": "Utanför tidsfönstret hoppas posten över, de andra posterna fortsätter. När ett tidsfönster börjar eller slutar börjar spellistan om från början. Tider i serverns tidszon ({tz}).",
   "window.inactiveNow": "Utanför sitt tidsfönster: spelas inte nu",
   "window.label": "Tidsfönster",
-  "window.limited": "Bara vid vissa tider"
+  "window.limited": "Bara vid vissa tider",
+  "window.suggested": "Hämtat från posten ”{name}” och lagt direkt efter dess tidsfönster."
 }

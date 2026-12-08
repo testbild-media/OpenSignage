@@ -235,6 +235,8 @@
   "schedules.addGlobal": "Globale regel toevoegen",
   "schedules.addZone": "Regel toevoegen",
   "schedules.always": "Altijd (terugval)",
+  "schedules.copyHint": "Kopie van ‘{name}’ met het tijdvenster direct na het origineel – pas de tijd of de inhoud aan en sla op.",
+  "schedules.copyName": "{name} (kopie)",
   "schedules.delete": "Regel verwijderen",
   "schedules.deleteConfirm": "De regel “{name}” verwijderen?",
   "schedules.deleted": "Regel “{name}” verwijderd.",
