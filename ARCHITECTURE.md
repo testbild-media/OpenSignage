@@ -187,9 +187,19 @@ PlaylistItem { id, kind: "presentation"|"slide"|"media", refId,
                presentationId? (for "slide"),
                play: { mode: "duration", ms } | { mode: "repeat", count },   // exactly one
                fit?: "contain"|"cover"|"fill",                               // media only
-               cells?: [ { kind: "slide"|"media", refId, presentationId?, fit? } | null ] }
+               cells?: [ { kind: "slide"|"media", refId, presentationId?, fit? } | null ],
+               window?: Window }                                             // §5.4, absent = always
 ```
 Images: only `duration`. Single slides: their own slide duration × `repeat` or `duration`.
+Time window of an item: the item plays only while its window is active (same rules and
+validation as a rule window, server time zone; errors under `items[n].window.*`); the others
+keep playing. `schedule.ActiveItems` returns the ids of the items that play at a moment and
+the anchor of the synchronous playback: the latest start or end of an item window after the
+anchor of the playlist itself (looked for up to 8 days back), so the playlist starts over
+from its first playing item when the set changes and every screen switches at the same
+moment. `schedule.Deployment.Evaluate` applies it to the resolved playlist (agents and the
+zone preview alike); no item playing = nothing is shown. Playlists without item windows play
+all items (`items` null).
 Several screens: `screens` tracks; `cells` hold tracks 2…n (`null` = like
 track 1). Every step is a slide or a medium with a fixed `duration` (shorter videos loop);
 the screen at place n plays track n, a place beyond the tracks track 1.
@@ -342,8 +352,10 @@ disconnect (other devices unaffected).
 Agent → player: `mode { kind: "searching"|"pairing"|"standby"|"playing"|"cleared"|
 "blackout"|"updating", pin?, ips, webguiUrl, fingerprint?, notice? }`,
 `bundle { hash, manifest }` (only on change), `source { playlistId | null, reason, anchor?,
-position }` (anchor: ms epoch of the timeline start – every screen plays (now − anchor) mod
-length on the corrected clock; position: the track of a playlist for several screens),
+position, items }` (anchor: ms epoch of the timeline start – every screen plays (now − anchor)
+mod length on the corrected clock; position: the track of a playlist for several screens;
+items: the ids of the items that play now, null = all – items with a time window outside of
+it are left out, §5.3),
 `live { LiveState, prices }` (prices = schedule-effective prices map), `config
 { scaleMode, perf, plasmaShift, showIpOverlay }`, `cmd { name: "reload"|"blackout"|… }`,
 `versionNotice { text? }`, `networkNotice { text? }` (shown until a network change is

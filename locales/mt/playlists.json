@@ -35,5 +35,12 @@
   "tracks.noPresentations": "Preżentazzjonijiet sħaħ huma possibbli biss f’playlists għal skrin wieħed. Minflok, żid slajds jew midja individwali.",
   "tracks.one": "1 – kollha juru l-istess",
   "tracks.screens": "Skrins",
-  "tracks.track": "Traċċa {n}"
+  "tracks.track": "Traċċa {n}",
+  "window.activeNow": "Fl-intervall tal-ħin tagħha: qed tintwera issa",
+  "window.allLimited": "Id-daħliet kollha għandhom intervall tal-ħin: meta ma japplika l-ebda wieħed, l-iskrin jibqa’ iswed.",
+  "window.always": "Dejjem",
+  "window.hint": "Barra mill-intervall tal-ħin, id-daħla tinqabeż; id-daħliet l-oħra jkomplu. Meta intervall tal-ħin jibda jew jispiċċa, il-playlist terġa’ tibda mill-bidu. Il-ħinijiet huma fiż-żona tal-ħin tas-server ({tz}).",
+  "window.inactiveNow": "Barra mill-intervall tal-ħin tagħha: mhix qed tintwera issa",
+  "window.label": "Intervall tal-ħin",
+  "window.limited": "Biss f’ċerti ħinijiet"
 }

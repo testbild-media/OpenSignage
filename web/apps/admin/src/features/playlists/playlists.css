@@ -85,3 +85,19 @@
 .pl-readonly {
   margin: 0 0 12px;
 }
+
+/* Time window of an entry (clock badge, green while it applies). */
+.pl-window .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.pl-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pl-window-note {
+  margin: 0 0 8px;
+}

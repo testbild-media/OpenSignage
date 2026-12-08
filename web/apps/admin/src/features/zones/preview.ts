@@ -16,6 +16,8 @@ export interface PreviewScreen {
   playlistId?: string;
   ruleId?: string;
   since?: string;
+  /** Items of the playlist that play at the moment (null = all). */
+  items?: string[] | null;
 }
 
 export interface ZonePreview {

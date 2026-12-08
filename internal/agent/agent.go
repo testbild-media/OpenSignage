@@ -592,6 +592,7 @@ func (a *Agent) snapshot() player.Snapshot {
 		ms := out.Since.UnixMilli()
 		src.Anchor = &ms
 	}
+	src.Items = out.Items
 	if cfg != nil && cfg.Position > 0 {
 		src.Position = cfg.Position
 	}

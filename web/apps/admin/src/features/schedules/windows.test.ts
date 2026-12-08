@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  activeAt,
   addDays,
   dayRanges,
   formatDays,
@@ -17,6 +18,7 @@ import {
   windowActive,
   windowLength,
   windowSegments,
+  windowSummary,
 } from './windows';
 
 describe('parseHHMM', () => {
@@ -152,5 +154,26 @@ describe('periods of dates', () => {
     expect(periodState(hh, '2026-11-07')).toBe('current');
     expect(periodState(hh, '2026-11-08')).toBe('expired');
     expect(periodState({ days: [6], start: '17:00', end: '19:00' }, '2026-11-08')).toBe(null);
+  });
+});
+
+describe('a window at an instant (playlist items)', () => {
+  // 2026-12-11 is a Friday; Berlin is UTC+1 in December.
+  const special = { days: [5], start: '18:00', end: '19:00' };
+  it('applies in its hour on its weekday, in the time zone of the server', () => {
+    expect(activeAt(special, new Date('2026-12-11T17:30:00Z'), 'Europe/Berlin')).toBe(true);
+    expect(activeAt(special, new Date('2026-12-11T18:00:00Z'), 'Europe/Berlin')).toBe(false); // 19:00 local
+    expect(activeAt(special, new Date('2026-12-11T17:30:00Z'), 'UTC')).toBe(false);
+    expect(activeAt(special, new Date('2026-12-12T17:30:00Z'), 'Europe/Berlin')).toBe(false); // Saturday
+  });
+  it('counts a night on the date it starts', () => {
+    const night = { days: [5], start: '23:00', end: '02:00', until: '2026-12-11' };
+    expect(activeAt(night, new Date('2026-12-12T00:30:00Z'), 'Europe/Berlin')).toBe(true); // 01:30 Saturday
+    expect(activeAt({ ...night, until: '2026-12-10' }, new Date('2026-12-12T00:30:00Z'), 'Europe/Berlin')).toBe(false);
+  });
+  it('is summed up in a short text', () => {
+    const labels = weekdayLabels('en');
+    expect(windowSummary({ days: [5, 6], start: '18:00', end: '19:00' }, 'en', labels)).toBe('Fri, Sat 18:00–19:00');
+    expect(windowSummary({ days: [1, 2, 3, 4, 5], start: '18:00', end: '19:00', from: '2026-12-11' }, 'de', weekdayLabels('de'))).toBe('Mo–Fr 18:00–19:00 · 11.12.2026–…');
   });
 });

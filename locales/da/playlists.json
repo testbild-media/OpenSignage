@@ -35,5 +35,12 @@
   "tracks.noPresentations": "Hele præsentationer er kun mulige i afspilningslister for én skærm. Tilføj i stedet enkelte slides eller medier.",
   "tracks.one": "1 – alle viser det samme",
   "tracks.screens": "Skærme",
-  "tracks.track": "Spor {n}"
+  "tracks.track": "Spor {n}",
+  "window.activeNow": "I tidsvinduet: kører nu",
+  "window.allLimited": "Alle poster har et tidsvindue: når ingen gælder, forbliver skærmen sort.",
+  "window.always": "Altid",
+  "window.hint": "Uden for tidsvinduet springes posten over, de andre poster kører videre. Når et tidsvindue starter eller slutter, starter afspilningslisten forfra. Tidspunkter i serverens tidszone ({tz}).",
+  "window.inactiveNow": "Uden for tidsvinduet: kører ikke nu",
+  "window.label": "Tidsvindue",
+  "window.limited": "Kun på bestemte tidspunkter"
 }

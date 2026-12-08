@@ -35,5 +35,12 @@
   "tracks.noPresentations": "Ní féidir cur i láthair iomlána a úsáid ach i seinmlisteanna d’aon scáileán amháin. Cuir sleamhnáin aonair nó meáin leis ina n-áit.",
   "tracks.one": "1 – taispeánann gach ceann an rud céanna",
   "tracks.screens": "Scáileáin",
-  "tracks.track": "Rian {n}"
+  "tracks.track": "Rian {n}",
+  "window.activeNow": "Laistigh dá fuinneog ama: á seinm anois",
+  "window.allLimited": "Tá fuinneog ama ag gach iontráil: nuair nach bhfuil aon cheann i bhfeidhm, fanann an scáileán dubh.",
+  "window.always": "I gcónaí",
+  "window.hint": "Taobh amuigh den fhuinneog ama scipeáiltear an iontráil; leanann na hiontrálacha eile ar aghaidh. Nuair a thosaíonn nó a chríochnaíonn fuinneog ama, tosaíonn an seinmliosta arís ón tús. Amanna i gcrios ama an fhreastalaí ({tz}).",
+  "window.inactiveNow": "Taobh amuigh dá fuinneog ama: níl sí á seinm anois",
+  "window.label": "Fuinneog ama",
+  "window.limited": "Ag amanna áirithe amháin"
 }

@@ -272,6 +272,9 @@ export interface PlaylistItem {
   fit?: Fit;
   /** Tracks 2..screens of a playlist for several screens; null = like track 1. */
   cells?: (PlaylistCell | null)[];
+  /** The item plays only inside this time window (absent = always); same rules as the
+   *  window of a schedule rule, in the server's time zone. */
+  window?: Window;
 }
 
 /** Content of one track in one step: a slide or a medium. */
@@ -595,7 +598,7 @@ export interface PlayerConfig {
 export type AgentToPlayer =
   | { t: 'mode'; p: PlayerMode }
   | { t: 'bundle'; p: { hash: string; manifest: Manifest | null } }
-  | { t: 'source'; p: { playlistId: string | null; reason: string; anchor?: number | null; position?: number } }
+  | { t: 'source'; p: { playlistId: string | null; reason: string; anchor?: number | null; position?: number; items?: string[] | null } }
   | { t: 'live'; p: { state: LiveState | null; prices: Record<string, Money>; ticker?: ScheduleTicker | null } }
   | { t: 'config'; p: PlayerConfig }
   | { t: 'cmd'; p: { name: 'reload' } }

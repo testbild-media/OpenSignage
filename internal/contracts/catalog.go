@@ -127,6 +127,9 @@ type PlaylistItem struct {
 	// Cells are the contents of tracks 2..Screens of a playlist for several screens;
 	// a nil cell shows the same as track 1 (the item itself).
 	Cells []*PlaylistCell `json:"cells,omitempty"`
+	// Window limits the item to a time window (nil = always): outside of it the item is
+	// skipped. Same rules as the window of a schedule rule (server time zone).
+	Window *Window `json:"window,omitempty"`
 }
 
 // PlaylistCell is the content of one track in one step: a slide or a medium.
@@ -220,6 +223,11 @@ func (p *Playlist) Validate(res PlaylistResolver) error {
 		}
 		if err := validatePlay(path, it.Play); err != nil {
 			return err
+		}
+		if it.Window != nil {
+			if err := it.Window.validate(path + ".window"); err != nil {
+				return err
+			}
 		}
 		if !tracks {
 			if len(it.Cells) > 0 {

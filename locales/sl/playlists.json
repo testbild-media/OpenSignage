@@ -35,5 +35,12 @@
   "tracks.noPresentations": "Celotne predstavitve so mogoče samo v seznamih predvajanja za en zaslon. Namesto tega dodajte posamezne diapozitive ali predstavnost.",
   "tracks.one": "1 – vsi prikazujejo isto",
   "tracks.screens": "Zasloni",
-  "tracks.track": "Sled {n}"
+  "tracks.track": "Sled {n}",
+  "window.activeNow": "V časovnem oknu: se predvaja zdaj",
+  "window.allLimited": "Vsi vnosi imajo časovno okno: ko ne velja nobeno, zaslon ostane črn.",
+  "window.always": "Vedno",
+  "window.hint": "Zunaj časovnega okna se vnos preskoči, drugi vnosi se predvajajo naprej. Ko se časovno okno začne ali konča, se seznam predvajanja začne znova. Časi v časovnem pasu strežnika ({tz}).",
+  "window.inactiveNow": "Zunaj časovnega okna: se zdaj ne predvaja",
+  "window.label": "Časovno okno",
+  "window.limited": "Samo ob določenih časih"
 }

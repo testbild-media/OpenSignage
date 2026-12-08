@@ -105,22 +105,44 @@ type Rule struct {
 	Enabled        bool            `json:"enabled"`
 }
 
+// validate checks a window; field errors are reported under path (e.g. "window" or
+// "items[2].window"): weekdays, start and end, and the period.
+func (w *Window) validate(path string) error {
+	if len(w.Days) == 0 {
+		return fieldErr(path+".days", "required")
+	}
+	seen := map[int]bool{}
+	for _, d := range w.Days {
+		if d < 1 || d > 7 || seen[d] {
+			return fieldErr(path+".days", "invalid")
+		}
+		seen[d] = true
+	}
+	if _, err := ParseHHMM(w.Start); err != nil {
+		return fieldErr(path+".start", "invalid")
+	}
+	if _, err := ParseHHMM(w.End); err != nil {
+		return fieldErr(path+".end", "invalid")
+	}
+	return w.validatePeriod(path)
+}
+
 // validatePeriod checks From and Until: valid dates, Until not before From, and – for a
 // period shorter than a week – at least one of the weekdays inside it (else the window
 // would never apply).
-func (w *Window) validatePeriod() error {
+func (w *Window) validatePeriod(path string) error {
 	from, until := -1, -1
 	if w.From != "" {
 		d, err := DayNumber(w.From)
 		if err != nil {
-			return fieldErr("window.from", "invalid")
+			return fieldErr(path+".from", "invalid")
 		}
 		from = d
 	}
 	if w.Until != "" {
 		d, err := DayNumber(w.Until)
 		if err != nil {
-			return fieldErr("window.until", "invalid")
+			return fieldErr(path+".until", "invalid")
 		}
 		until = d
 	}
@@ -128,7 +150,7 @@ func (w *Window) validatePeriod() error {
 		return nil
 	}
 	if until < from {
-		return fieldErr("window.until", "before_from")
+		return fieldErr(path+".until", "before_from")
 	}
 	if until-from < 6 {
 		for d := from; d <= until; d++ {
@@ -138,7 +160,7 @@ func (w *Window) validatePeriod() error {
 				}
 			}
 		}
-		return fieldErr("window.days", "no_day_in_range")
+		return fieldErr(path+".days", "no_day_in_range")
 	}
 	return nil
 }
@@ -196,23 +218,7 @@ func (r *Rule) Validate() error {
 		return fieldErr("scope", "invalid")
 	}
 	if r.Window != nil {
-		if len(r.Window.Days) == 0 {
-			return fieldErr("window.days", "required")
-		}
-		seen := map[int]bool{}
-		for _, d := range r.Window.Days {
-			if d < 1 || d > 7 || seen[d] {
-				return fieldErr("window.days", "invalid")
-			}
-			seen[d] = true
-		}
-		if _, err := ParseHHMM(r.Window.Start); err != nil {
-			return fieldErr("window.start", "invalid")
-		}
-		if _, err := ParseHHMM(r.Window.End); err != nil {
-			return fieldErr("window.end", "invalid")
-		}
-		if err := r.Window.validatePeriod(); err != nil {
+		if err := r.Window.validate("window"); err != nil {
 			return err
 		}
 	}

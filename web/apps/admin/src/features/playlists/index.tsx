@@ -1,13 +1,18 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { ChevronRight, Copy, Film, GripVertical, ListVideo, Pencil, Plus, Presentation as PresIcon, Trash2, Upload, Image as ImageIcon } from 'lucide-react';
-import { MAX_PLAYLIST_SCREENS, type Playlist, type PlaylistCell, type PlaylistItem, type Presentation } from '@opensignage/contracts';
+import { ChevronRight, Clock, Copy, Film, GripVertical, ListVideo, Pencil, Plus, Presentation as PresIcon, Trash2, Upload, Image as ImageIcon } from 'lucide-react';
+import { MAX_PLAYLIST_SCREENS, type Playlist, type PlaylistCell, type PlaylistItem, type Presentation, type Window } from '@opensignage/contracts';
+import { getLanguage } from '@opensignage/i18n';
 import type { Feature, NavChild } from '../types';
 import { ApiError, del, errorText, get, patch, post, put } from '../../lib/api';
 import { useAction, useQuery, useT } from '../../lib/hooks';
 import { useEvents } from '../../lib/events';
 import { useConfirm, useToast } from '../../components/feedback';
-import { Badge, Button, DataState, Dialog, ErrorText, IconButton, PageHeader, Select, TextInput } from '../../components/ui';
+import { Badge, Button, DataState, Dialog, ErrorText, Field, IconButton, PageHeader, Select, TextInput } from '../../components/ui';
+import { Segmented } from '../../components/controls';
+import { useSession } from '../../lib/session';
+import { WindowFields, draftWindow, windowDraft, windowProblems } from '../schedules/WindowFields';
+import { activeAt, weekdayLabels, windowSummary } from '../schedules/windows';
 import { newId } from '../presentations/editor/store';
 import { MediaBrowser } from '../../components/MediaPicker';
 import { CopyForZoneButton } from '../../components/CopyForZone';
@@ -290,6 +295,15 @@ function ItemDialog({
   const [initial] = useState(() => normalizeItem(item, mediaKind, defaultMs, tracks));
   const [it, setIt] = useState(initial.item);
   const modes = allowedModes(it.kind, mediaKind, tracks);
+  // Time window: the entry plays only inside it (the others keep playing).
+  const [limited, setLimited] = useState(!!item.window);
+  const [win, setWin] = useState(() => windowDraft(item.window, '18:00', '19:00'));
+  const { server } = useSession();
+  const problems = limited ? windowProblems(win).map((k) => t(k)) : [];
+  const done = (): void => {
+    const { window: _old, ...rest } = it;
+    onSave(limited ? { ...rest, window: draftWindow(win) } : rest);
+  };
   return (
     <Dialog
       title={t('playlists.editItem')}
@@ -297,7 +311,7 @@ function ItemDialog({
       footer={
         <>
           <Button onClick={onClose}>{t('common.action.cancel')}</Button>
-          <Button variant="primary" onClick={() => onSave(it)}>
+          <Button variant="primary" disabled={problems.length > 0} onClick={done}>
             {t('common.action.save')}
           </Button>
         </>
@@ -341,8 +355,45 @@ function ItemDialog({
         {it.kind === 'media' && (
           <Select label={t('admin.defaults.fit')} value={it.fit ?? 'contain'} onChange={(e) => setIt({ ...it, fit: e.target.value as 'contain' })} options={['contain', 'cover', 'fill'].map((f) => ({ value: f, label: t(`admin.fit.${f}`) }))} />
         )}
+        <Field label={t('playlists.window.label')} hint={limited ? t('playlists.window.hint', { tz: server?.timezone || 'UTC' }) : undefined}>
+          <div>
+            <Segmented
+              value={limited ? 'limited' : 'always'}
+              label={t('playlists.window.label')}
+              onChange={(v) => setLimited(v === 'limited')}
+              options={[
+                { value: 'always', label: t('playlists.window.always') },
+                { value: 'limited', label: t('playlists.window.limited') },
+              ]}
+            />
+          </div>
+        </Field>
+        {limited && <WindowFields value={win} onChange={setWin} />}
+        {problems.length > 0 && (
+          <ul className="rule-problems">
+            {problems.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ul>
+        )}
       </div>
     </Dialog>
+  );
+}
+
+/** The time window of an entry; green while it applies (time zone of the server). */
+function WindowBadge({ window: w }: { window: Window }) {
+  const t = useT();
+  const { server } = useSession();
+  const lang = getLanguage();
+  const labels = useMemo(() => weekdayLabels(lang), [lang]);
+  const on = activeAt(w, new Date(), server?.timezone || 'UTC');
+  return (
+    <span className="pl-window" title={t(on ? 'playlists.window.activeNow' : 'playlists.window.inactiveNow')}>
+      <Badge tone={on ? 'success' : 'neutral'}>
+        <Clock size={12} aria-hidden /> {windowSummary(w, lang, labels)}
+      </Badge>
+    </span>
   );
 }
 
@@ -362,6 +413,12 @@ function PlaylistEditor() {
   const [names, setNames] = useState<Record<string, { name: string; kind?: string }>>({});
   const settings = useQuery<Defaults>('/api/v1/settings');
   const revision = useRef(0);
+  // Time windows of entries: their badges show whether they apply now.
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const timer = window.setInterval(() => setTick((x) => x + 1), 30_000);
+    return () => clearInterval(timer);
+  }, []);
   const load = useCallback(() => {
     get<Detail>(`/api/v1/playlists/${id}`).then(
       (d) => {
@@ -603,6 +660,7 @@ function PlaylistEditor() {
         {saveError && <div className="form-error">{saveError}</div>}
         <ErrorText error={publish.error ?? discard.error} />
         {tracks > 1 && <p className="faint pl-tracks-hint">{t('playlists.tracks.hint')}</p>}
+        {doc.items.length > 0 && doc.items.every((i) => i.window) && <div className="pl-note pl-window-note">{t('playlists.window.allLimited')}</div>}
         <div
           className={`pl-items ${tracks > 1 ? 'pl-steps' : ''}`}
           style={tracks > 1 ? ({ '--tracks': tracks } as React.CSSProperties) : undefined}
@@ -671,7 +729,10 @@ function PlaylistEditor() {
                 >
                   <GripVertical size={16} className="grip" />
                   {Array.from({ length: tracks }, (_, n) => cellView(n + 1))}
-                  <Badge>{it.play.mode === 'duration' ? `${Math.round(it.play.ms / 1000)} s` : `${it.play.count}×`}</Badge>
+                  <span className="pl-badges">
+                    <Badge>{it.play.mode === 'duration' ? `${Math.round(it.play.ms / 1000)} s` : `${it.play.count}×`}</Badge>
+                    {it.window && <WindowBadge window={it.window} />}
+                  </span>
                   <IconButton label={t('common.action.edit')} onClick={() => setEditing(it)}>
                     <Pencil size={15} />
                   </IconButton>
@@ -703,6 +764,7 @@ function PlaylistEditor() {
                 <GripVertical size={16} className="grip" />
                 <Icon size={16} />
                 <span className="pl-name">{info?.name ?? '…'}</span>
+                {it.window && <WindowBadge window={it.window} />}
                 <Badge>{it.play.mode === 'duration' ? `${Math.round(it.play.ms / 1000)} s` : `${it.play.count}×`}</Badge>
                 {it.fit && <span className="faint">{t(`admin.fit.${it.fit}`)}</span>}
                 <IconButton label={t('common.action.edit')} onClick={() => setEditing(it)}>

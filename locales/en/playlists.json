@@ -35,5 +35,12 @@
   "tracks.noPresentations": "Whole presentations are only possible in playlists for one screen. Add single slides or media instead.",
   "tracks.one": "1 – all show the same",
   "tracks.screens": "Screens",
-  "tracks.track": "Track {n}"
+  "tracks.track": "Track {n}",
+  "window.activeNow": "In its time window: playing now",
+  "window.allLimited": "Every entry has a time window: when none applies, the screen stays black.",
+  "window.always": "Always",
+  "window.hint": "Outside the time window the entry is skipped; the other entries keep playing. When a time window starts or ends, the playlist starts over. Times in the server's time zone ({tz}).",
+  "window.inactiveNow": "Outside its time window: not playing now",
+  "window.label": "Time window",
+  "window.limited": "Only at certain times"
 }

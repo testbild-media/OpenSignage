@@ -35,5 +35,12 @@
   "tracks.noPresentations": "Ištisas pateiktis galima naudoti tik grojaraščiuose, skirtuose vienam ekranui. Verčiau pridėkite atskiras skaidres arba mediją.",
   "tracks.one": "1 – visi rodo tą patį",
   "tracks.screens": "Ekranai",
-  "tracks.track": "Takelis {n}"
+  "tracks.track": "Takelis {n}",
+  "window.activeNow": "Laiko intervale: rodomas dabar",
+  "window.allLimited": "Visi įrašai turi laiko intervalą: kai negalioja nė vienas, ekranas lieka juodas.",
+  "window.always": "Visada",
+  "window.hint": "Už laiko intervalo ribų įrašas praleidžiamas, kiti įrašai rodomi toliau. Kai laiko intervalas prasideda arba baigiasi, grojaraštis pradedamas iš naujo. Laikas pagal serverio laiko juostą ({tz}).",
+  "window.inactiveNow": "Už laiko intervalo ribų: dabar nerodomas",
+  "window.label": "Laiko intervalas",
+  "window.limited": "Tik tam tikru laiku"
 }

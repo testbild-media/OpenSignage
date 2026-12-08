@@ -35,5 +35,12 @@
   "tracks.noPresentations": "Veselas prezentācijas ir iespējamas tikai atskaņošanas sarakstos vienam ekrānam. Tā vietā pievienojiet atsevišķus slaidus vai multividi.",
   "tracks.one": "1 – visi rāda to pašu",
   "tracks.screens": "Ekrāni",
-  "tracks.track": "Celiņš {n}"
+  "tracks.track": "Celiņš {n}",
+  "window.activeNow": "Laika logā: tiek rādīts tagad",
+  "window.allLimited": "Visiem ierakstiem ir laika logs: ja neviens nav spēkā, ekrāns paliek melns.",
+  "window.always": "Vienmēr",
+  "window.hint": "Ārpus laika loga ieraksts tiek izlaists, pārējie ieraksti turpina darboties. Kad laika logs sākas vai beidzas, atskaņošanas saraksts sākas no sākuma. Laiki servera laika joslā ({tz}).",
+  "window.inactiveNow": "Ārpus laika loga: tagad netiek rādīts",
+  "window.label": "Laika logs",
+  "window.limited": "Tikai noteiktos laikos"
 }

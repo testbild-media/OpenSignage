@@ -35,5 +35,12 @@
   "tracks.noPresentations": "Terveid esitlusi saab kasutada ainult ühe ekraani esitusloendites. Lisa selle asemel üksikuid slaide või meediat.",
   "tracks.one": "1 – kõik näitavad sama",
   "tracks.screens": "Ekraanid",
-  "tracks.track": "Rada {n}"
+  "tracks.track": "Rada {n}",
+  "window.activeNow": "Ajaaknas: mängib praegu",
+  "window.allLimited": "Kõigil kirjetel on ajaaken: kui ükski ei kehti, jääb ekraan mustaks.",
+  "window.always": "Alati",
+  "window.hint": "Väljaspool ajaakent jäetakse kirje vahele, teised kirjed mängivad edasi. Kui ajaaken algab või lõpeb, alustab esitusloend otsast peale. Kellaajad serveri ajavööndis ({tz}).",
+  "window.inactiveNow": "Väljaspool ajaakent: praegu ei mängi",
+  "window.label": "Ajaaken",
+  "window.limited": "Ainult teatud aegadel"
 }

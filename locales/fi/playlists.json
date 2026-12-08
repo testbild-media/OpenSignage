@@ -35,5 +35,12 @@
   "tracks.noPresentations": "Kokonaisia esityksiä voi käyttää vain yhden näytön soittolistoissa. Lisää sen sijaan yksittäisiä dioja tai mediaa.",
   "tracks.one": "1 – kaikki näyttävät saman",
   "tracks.screens": "Näytöt",
-  "tracks.track": "Raita {n}"
+  "tracks.track": "Raita {n}",
+  "window.activeNow": "Aikaikkunassa: toistetaan nyt",
+  "window.allLimited": "Kaikilla kohteilla on aikaikkuna: kun mikään ei ole voimassa, näyttö pysyy mustana.",
+  "window.always": "Aina",
+  "window.hint": "Aikaikkunan ulkopuolella kohde ohitetaan, muut kohteet jatkuvat. Kun aikaikkuna alkaa tai päättyy, soittolista alkaa alusta. Kellonajat palvelimen aikavyöhykkeellä ({tz}).",
+  "window.inactiveNow": "Aikaikkunan ulkopuolella: ei toisteta nyt",
+  "window.label": "Aikaikkuna",
+  "window.limited": "Vain tiettyinä aikoina"
 }

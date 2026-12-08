@@ -196,3 +196,17 @@ export function formatDate(date: string, lang: string, withYear = true): string 
 export function windowActive(w: Window, day: number, minute: number): boolean {
   return windowSegments(w).some((s) => s.day === day && minute >= s.start && minute < s.end);
 }
+
+/** Whether a window applies at an instant in a time zone, its period included (an occurrence
+ *  counts on the date it starts – internal/schedule.Occurrence). */
+export function activeAt(w: Window, at: Date, timeZone: string): boolean {
+  const { day, minute, date } = nowInTimezone(at, timeZone);
+  return windowSegments(w).some((s) => s.day === day && minute >= s.start && minute < s.end && inPeriod(w, s.continued ? addDays(date, -1) : date));
+}
+
+/** Short text of a window: "Fri, Sat 18:00–19:00", with its period when it has one. */
+export function windowSummary(w: Window, lang: string, labels: Record<number, string>): string {
+  const text = `${formatDays(w.days, (d) => labels[d] ?? String(d))} ${w.start}–${w.end}`;
+  if (!hasPeriod(w)) return text;
+  return `${text} · ${w.from ? formatDate(w.from, lang) : '…'}–${w.until ? formatDate(w.until, lang) : '…'}`;
+}

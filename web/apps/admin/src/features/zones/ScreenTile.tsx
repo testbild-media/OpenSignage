@@ -15,6 +15,7 @@ export function ScreenTile({
   playlistId,
   anchor,
   position,
+  items,
   scaleMode,
   width,
   height,
@@ -27,6 +28,8 @@ export function ScreenTile({
   playlistId: string | null;
   anchor: number | null;
   position: number;
+  /** Items that play at the moment (null = all). */
+  items: string[] | null;
   scaleMode: ScaleMode;
   width: number;
   height: number;
@@ -83,9 +86,10 @@ export function ScreenTile({
     seq.current?.setContent(content);
   }, [content, scaleMode]);
 
+  const itemsKey = items ? items.join(' ') : null;
   useEffect(() => {
-    seq.current?.play(playlistId, anchor, position);
-  }, [playlistId, anchor, position, content, scaleMode]);
+    seq.current?.play(playlistId, anchor, position, itemsKey === null ? null : itemsKey ? itemsKey.split(' ') : []);
+  }, [playlistId, anchor, position, itemsKey, content, scaleMode]);
 
   return (
     <div className="preview-screen" style={{ aspectRatio: `${width} / ${height}` }} role="img" aria-label={label}>

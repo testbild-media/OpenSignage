@@ -18,7 +18,7 @@ import { categoryPath, type Category, type Product } from '../products/types';
 import { playlistOptions, type PlaylistSummary, type TickerTemplateRecord, type Zone } from '../zones/types';
 import { TickerPreview } from '../zones/TickerPreview';
 import { catalogOrder, moneyRange, productsIn, sortPrices, targetOf } from './prices';
-import { formatDate, isDate, isoWeekdayOf, midnightInfo, parseHHMM, periodProblem, weekdayLabels } from './windows';
+import { WindowFields, draftWindow, windowDraft, windowProblems } from './WindowFields';
 
 type Scope = Rule['scope'];
 type TickerMode = 'keep' | 'show' | 'hide';
@@ -101,21 +101,13 @@ export function RuleDialog({
   const sep = decimalSeparator(lang);
   // Category prices apply to the products in the server's currency.
   const serverCurrency = server?.currency ?? 'EUR';
-  const labels = useMemo(() => weekdayLabels(lang), [lang]);
-  const longLabels = useMemo(() => weekdayLabels(lang, 'long'), [lang]);
   const productById = useMemo(() => new Map([...data.archivedProducts, ...data.products].map((p) => [p.id, p])), [data.products, data.archivedProducts]);
   const nextKey = useRef(1);
 
   const [name, setName] = useState(rule?.name ?? '');
   const [scope, setScope] = useState<Scope>(rule?.scope ?? preset?.scope ?? 'zone');
   const [zoneId, setZoneId] = useState(rule?.zoneId ?? preset?.zoneId ?? data.zones[0]?.id ?? '');
-  const [days, setDays] = useState<number[]>(rule?.window?.days ?? [1, 2, 3, 4, 5]);
-  const [start, setStart] = useState(rule?.window?.start ?? '17:00');
-  const [end, setEnd] = useState(rule?.window?.end ?? '19:00');
-  // Every week, or only between two dates (either may stay open).
-  const [dated, setDated] = useState(!!(rule?.window?.from || rule?.window?.until));
-  const [from, setFrom] = useState(rule?.window?.from ?? '');
-  const [until, setUntil] = useState(rule?.window?.until ?? '');
+  const [win, setWin] = useState(() => windowDraft(rule?.window, '17:00', '19:00'));
   const [playlistId, setPlaylistId] = useState(rule?.playlistId ?? '');
   const [enabled, setEnabled] = useState(rule?.enabled ?? true);
   const [tickerMode, setTickerMode] = useState<TickerMode>(rule?.ticker ? (rule.ticker.hide ? 'hide' : 'show') : 'keep');
@@ -133,7 +125,6 @@ export function RuleDialog({
   const zoneGroups = scope === 'global' ? [] : (data.zones.find((z) => z.id === zoneId)?.groups ?? []);
   const groupTargets = zoneGroups.length ? [...zoneGroups.map((g) => ({ id: g.id, name: g.name })), { id: NO_GROUP_ID, name: t('admin.zones.groups.ungrouped') }] : [];
   const groupPlaylists: GroupPlaylist[] = groupTargets.filter((g) => groupPls[g.id]).map((g) => ({ groupId: g.id, playlistId: groupPls[g.id]! }));
-  const info = midnightInfo(start, end);
   const used = new Set(prices.map((p) => p.target));
   const parsed = prices.map((row) => {
     const id = row.target.slice(2);
@@ -154,13 +145,7 @@ export function RuleDialog({
   const problems: string[] = [];
   if (!name.trim()) problems.push(t('admin.schedules.problem.name'));
   if (scope !== 'global' && !zoneId) problems.push(t('admin.schedules.problem.zone'));
-  if (windowed && days.length === 0) problems.push(t('admin.schedules.problem.days'));
-  if (windowed && (parseHHMM(start) === null || parseHHMM(end) === null)) problems.push(t('admin.schedules.problem.time'));
-  const period = windowed && dated ? periodProblem(days, from, until) : null;
-  if (windowed && dated && !from && !until) problems.push(t('admin.schedules.problem.periodEmpty'));
-  if (windowed && dated && ((from && !isDate(from)) || (until && !isDate(until)))) problems.push(t('admin.schedules.problem.periodDate'));
-  if (period === 'order') problems.push(t('admin.schedules.problem.period'));
-  if (period === 'days') problems.push(t('admin.schedules.problem.periodDays'));
+  if (windowed) problems.push(...windowProblems(win).map((k) => t(k)));
   if (!playlistId && groupPlaylists.length === 0 && prices.length === 0 && tickerMode === 'keep') problems.push(t('admin.schedules.problem.content'));
   if (tickerOn && !tickerText.trim()) problems.push(t('admin.schedules.problem.tickerText'));
   if (!pricesOk) problems.push(t('admin.schedules.problem.prices'));
@@ -170,9 +155,7 @@ export function RuleDialog({
       name: name.trim(),
       scope,
       zoneId: scope === 'global' ? null : zoneId,
-      window: windowed
-        ? { days: [...days].sort((a, b) => a - b), start, end, ...(dated && from ? { from } : {}), ...(dated && until ? { until } : {}) }
-        : null,
+      window: windowed ? draftWindow(win) : null,
       playlistId: playlistId || null,
       groupPlaylists,
       prices: parsed.map((p): PriceOverride => ({ ...(p.row.target.startsWith('c:') ? { categoryId: p.id } : { productId: p.id }), price: { amount: p.amount ?? 0, currency: p.currency } })),
@@ -190,7 +173,6 @@ export function RuleDialog({
   const previewTemplate =
     data.tickerTemplates.find((x) => x.id === (tickerTemplateId || zoneTemplateId))?.template ?? data.defaultTicker;
 
-  const toggleDay = (d: number): void => setDays((ds) => (ds.includes(d) ? ds.filter((x) => x !== d) : [...ds, d]));
   const addPrice = (): void => {
     const first = data.products.find((p) => !used.has(`p:${p.id}`));
     if (!first) return;
@@ -246,67 +228,7 @@ export function RuleDialog({
               options={[...(zoneId ? [] : [{ value: '', label: '—' }]), ...data.zones.map((z) => ({ value: z.id, label: z.name }))]}
             />
           )}
-          {windowed && (
-            <>
-              <Field label={t('admin.schedules.field.days')}>
-                <div className="day-toggles" role="group" aria-label={t('admin.schedules.field.days')}>
-                  {[1, 2, 3, 4, 5, 6, 7].map((d) => (
-                    <button key={d} type="button" className={days.includes(d) ? 'active' : ''} aria-pressed={days.includes(d)} title={longLabels[d]} onClick={() => toggleDay(d)}>
-                      {labels[d]}
-                    </button>
-                  ))}
-                  <span className="day-presets">
-                    <button type="button" className="link-btn" onClick={() => setDays([1, 2, 3, 4, 5])}>
-                      {t('admin.schedules.preset.weekdays')}
-                    </button>
-                    <button type="button" className="link-btn" onClick={() => setDays([6, 7])}>
-                      {t('admin.schedules.preset.weekend')}
-                    </button>
-                    <button type="button" className="link-btn" onClick={() => setDays([1, 2, 3, 4, 5, 6, 7])}>
-                      {t('admin.schedules.preset.daily')}
-                    </button>
-                  </span>
-                </div>
-              </Field>
-              <div className="form-row">
-                <TextInput label={t('admin.schedules.field.start')} type="time" step={60} value={start} onChange={(e) => setStart(e.target.value.slice(0, 5))} />
-                <TextInput label={t('admin.schedules.field.end')} type="time" step={60} value={end} onChange={(e) => setEnd(e.target.value.slice(0, 5))} />
-              </div>
-              {info && (
-                <div className={`midnight-hint ${info === 'same_day' ? '' : 'emphasis'}`}>
-                  {t(`admin.schedules.midnight.${info}`, { start, end })}
-                  {info !== 'same_day' && <div className="faint">{t('admin.schedules.midnight.daysNote')}</div>}
-                </div>
-              )}
-              <Field label={t('admin.schedules.field.period')}>
-                <Segmented
-                  value={dated ? 'dates' : 'weekly'}
-                  onChange={(v) => setDated(v === 'dates')}
-                  options={[
-                    { value: 'weekly', label: t('admin.schedules.period.weekly') },
-                    { value: 'dates', label: t('admin.schedules.period.dates') },
-                  ]}
-                />
-              </Field>
-              {dated && (
-                <>
-                  <div className="form-row">
-                    <TextInput label={t('admin.schedules.field.from')} type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
-                    <TextInput label={t('admin.schedules.field.until')} type="date" value={until} min={from || undefined} onChange={(e) => setUntil(e.target.value)} />
-                  </div>
-                  <div className="faint">{t('admin.schedules.period.hint')}</div>
-                  {period === 'days' && from && isDate(from) && (
-                    <div className="midnight-hint emphasis">
-                      {t('admin.schedules.problem.periodDays')}{' '}
-                      <button type="button" className="link-btn" onClick={() => setDays([isoWeekdayOf(from)])}>
-                        {t('admin.schedules.period.useDay', { day: `${longLabels[isoWeekdayOf(from)]} ${formatDate(from, lang)}` })}
-                      </button>
-                    </div>
-                  )}
-                </>
-              )}
-            </>
-          )}
+          {windowed && <WindowFields value={win} onChange={setWin} />}
           <Select
             label={groupTargets.length ? t('admin.schedules.field.playlistAll') : t('admin.schedules.field.playlist')}
             value={playlistId}

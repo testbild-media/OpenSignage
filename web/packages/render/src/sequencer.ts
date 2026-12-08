@@ -63,6 +63,9 @@ export class Sequencer {
   private anchor: number | null = null;
   /** Place of the screen in its group: the track of a playlist for several screens. */
   private position = 1;
+  /** Ids of the items that play now (null = all): items with a time window outside of it
+   *  are left out by the schedule. */
+  private items: string[] | null = null;
   private gen = 0;
   private wake: (() => void) | null = null;
   private bgEnded = false;
@@ -96,14 +99,25 @@ export class Sequencer {
    * every screen plays the same position of the same timeline at the same
    * time: position = (now − anchor) mod cycle; without one the playlist starts from its
    * first item (editor preview). `position` chooses the track of a playlist for several
-   * screens. Same id, anchor and position = no-op.
+   * screens; `items` the items that play now (null = all, an empty list shows nothing).
+   * Same id, anchor, position and items = no-op.
    */
-  play(playlistId: string | null, anchor: number | null = null, position = 1): void {
-    if (playlistId === this.playlistId && anchor === this.anchor && position === this.position) return;
+  play(playlistId: string | null, anchor: number | null = null, position = 1, items: readonly string[] | null = null): void {
+    const sameItems = items === null || this.items === null ? items === this.items : items.length === this.items.length && items.every((id, i) => id === this.items![i]);
+    if (playlistId === this.playlistId && anchor === this.anchor && position === this.position && sameItems) return;
     this.playlistId = playlistId;
     this.anchor = anchor;
     this.position = position;
+    this.items = items ? [...items] : null;
     this.restart();
+  }
+
+  /** The current playlist with the items that play now. */
+  private playlist(): Playlist | undefined {
+    const pl = this.playlistId ? this.content.playlists.get(this.playlistId) : undefined;
+    if (!pl || !this.items) return pl;
+    const keep = new Set(this.items);
+    return { ...pl, items: pl.items.filter((i) => keep.has(i.id)) };
   }
 
   private now(): number {
@@ -137,11 +151,11 @@ export class Sequencer {
 
   private async loop(gen: number): Promise<void> {
     if (this.anchor !== null) return this.syncLoop(gen, this.anchor);
-    const tracks = this.playlistId ? this.content.playlists.get(this.playlistId) : undefined;
+    const tracks = this.playlist();
     if (tracks && playlistTracks(tracks) > 1) return this.syncLoop(gen, this.now()); // steps with fixed durations
     while (true) {
       this.check(gen);
-      const pl = this.playlistId ? this.content.playlists.get(this.playlistId) : undefined;
+      const pl = this.playlist();
       if (!pl || pl.items.length === 0) {
         this.stage.clear();
         return;
@@ -164,7 +178,7 @@ export class Sequencer {
    * step), so slow loading or a late start never shifts a screen against the others.
    */
   private async syncLoop(gen: number, anchor: number): Promise<void> {
-    const pl = this.playlistId ? this.content.playlists.get(this.playlistId) : undefined;
+    const pl = this.playlist();
     const tl = pl ? buildTimeline(pl, { content: this.content, passes: (i) => this.passes(i) }, this.position) : null;
     if (!tl || tl.steps.length === 0) {
       if (pl && pl.items.length > 0) this.hooks.report?.('warn', `playlist ${pl.id} has nothing playable`);

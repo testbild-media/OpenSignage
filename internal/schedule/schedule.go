@@ -52,7 +52,11 @@ type Result struct {
 	// Since anchors synchronous playback: the start of the time window of
 	// the rule that supplies the playlist, midnight for a default rule, the moment the zone
 	// was closed for closed content. Every screen plays position (now - Since) mod length.
+	// With item windows it is the latest start or end of one of them (ActiveItems).
 	Since *time.Time `json:"since,omitempty"`
+	// Items: the ids of the playlist's items that play now (null = all; set by
+	// Deployment.Evaluate when items of the playlist have a time window).
+	Items []string `json:"items"`
 }
 
 // Evaluate resolves the effective playlist and prices (ARCHITECTURE §5.4).

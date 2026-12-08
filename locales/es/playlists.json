@@ -35,5 +35,12 @@
   "tracks.noPresentations": "Las presentaciones completas solo son posibles en listas de reproducción para una pantalla. Añada en su lugar diapositivas o medios sueltos.",
   "tracks.one": "1 – todas muestran lo mismo",
   "tracks.screens": "Pantallas",
-  "tracks.track": "Pista {n}"
+  "tracks.track": "Pista {n}",
+  "window.activeNow": "Dentro de su franja horaria: se reproduce ahora",
+  "window.allLimited": "Todos los elementos tienen una franja horaria: cuando no se aplica ninguna, la pantalla queda en negro.",
+  "window.always": "Siempre",
+  "window.hint": "Fuera de la franja horaria el elemento se omite; los demás elementos siguen reproduciéndose. Cuando una franja horaria empieza o termina, la lista de reproducción vuelve a empezar. Horas en la zona horaria del servidor ({tz}).",
+  "window.inactiveNow": "Fuera de su franja horaria: no se reproduce ahora",
+  "window.label": "Franja horaria",
+  "window.limited": "Solo a ciertas horas"
 }

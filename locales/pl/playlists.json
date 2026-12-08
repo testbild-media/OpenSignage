@@ -35,5 +35,12 @@
   "tracks.noPresentations": "Całe prezentacje są możliwe tylko w playlistach dla jednego ekranu. Zamiast tego dodaj pojedyncze slajdy lub media.",
   "tracks.one": "1 – wszystkie pokazują to samo",
   "tracks.screens": "Ekrany",
-  "tracks.track": "Ścieżka {n}"
+  "tracks.track": "Ścieżka {n}",
+  "window.activeNow": "W oknie czasowym: odtwarzana teraz",
+  "window.allLimited": "Wszystkie pozycje mają okno czasowe: gdy żadne nie obowiązuje, ekran pozostaje czarny.",
+  "window.always": "Zawsze",
+  "window.hint": "Poza oknem czasowym pozycja jest pomijana, pozostałe pozycje są odtwarzane dalej. Gdy okno czasowe się zaczyna lub kończy, playlista zaczyna od początku. Godziny w strefie czasowej serwera ({tz}).",
+  "window.inactiveNow": "Poza oknem czasowym: teraz nieodtwarzana",
+  "window.label": "Okno czasowe",
+  "window.limited": "Tylko w określonych godzinach"
 }

@@ -285,6 +285,46 @@ describe('heartbeat for the agent watchdog', () => {
   });
 });
 
+// ---------------------------------------------------------------- items with a time window
+
+describe('items with a time window', () => {
+  const textSlide = (id: string): Slide =>
+    slide(id, {
+      duration: { mode: 'fixed', ms: 10_000 },
+      elements: [{ ...base(`t-${id}`), type: 'text', doc: { paragraphs: [{ runs: [{ text: `slide-${id}` }] }] }, style: TEXT_STYLE, valign: 'top' } as TextElement],
+    });
+
+  it('plays only the items the schedule names, and starts over when they change', async () => {
+    const stageText = (): string => $('stage').textContent ?? '';
+    const pres = [presentation('Drinks', [textSlide('drinks')]), presentation('Sp18', [textSlide('sp18')]), presentation('Sp19', [textSlide('sp19')])];
+    const anchor = Date.now();
+    await push(
+      { t: 'mode', p: MODE },
+      { t: 'config', p: CONFIG },
+      { t: 'bundle', p: { hash: 'h1', manifest: manifest(pres) } },
+      { t: 'source', p: { playlistId: 'L', reason: 'rule', anchor, items: ['i-Drinks', 'i-Sp18'] } },
+      { t: 'live', p: liveState('', false) },
+    );
+    const seen = new Set<string>();
+    for (let i = 0; i < 6; i++) {
+      seen.add(stageText().match(/slide-\w+/)?.[0] ?? '');
+      await vi.advanceTimersByTimeAsync(10_000);
+    }
+    expect([...seen].sort()).toEqual(['slide-drinks', 'slide-sp18']);
+
+    // The next special: a new anchor and other items.
+    await push({ t: 'source', p: { playlistId: 'L', reason: 'rule', anchor: Date.now(), items: ['i-Drinks', 'i-Sp19'] } });
+    expect(stageText()).toContain('slide-drinks'); // from the start
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(stageText()).toContain('slide-sp19');
+
+    // No item in its window: nothing is shown.
+    await push({ t: 'source', p: { playlistId: 'L', reason: 'rule', anchor: Date.now(), items: [] } });
+    await vi.advanceTimersByTimeAsync(100);
+    expect(stageText()).not.toContain('slide-');
+  });
+});
+
 // ---------------------------------------------------------------- scale mode and assets
 
 describe('scale mode and assets on the player', () => {

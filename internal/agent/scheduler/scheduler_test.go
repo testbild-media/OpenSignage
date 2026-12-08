@@ -212,3 +212,29 @@ func TestGroupPlaylistAndAnchor(t *testing.T) {
 		t.Fatal("a new anchor is a change (the player restarts the timeline)")
 	}
 }
+
+// Items with a time window: the player gets the items that play now, and a change at the
+// start or end of an item window is a new result (the playlist starts over).
+func TestItemWindows(t *testing.T) {
+	berlin, _ := time.LoadLocation("Europe/Berlin")
+	clk := newFakeClock(time.Date(2026, 12, 11, 18, 59, 0, 0, berlin)) // a Friday, after the happy hour
+	s := New(clk, nil)
+	m := manifest()
+	m.Playlists[0].Items = []wire.PlaylistItem{
+		{ID: "drinks"},
+		{ID: "sp19", Window: &contracts.Window{Days: []int{5}, Start: "19:00", End: "20:00"}},
+	}
+	o := s.SetInputs(Inputs{Manifest: m})
+	if len(o.Items) != 1 || o.Items[0] != "drinks" || !o.Since.Equal(time.Date(2026, 12, 11, 0, 0, 0, 0, berlin)) {
+		t.Fatalf("before the special: %+v", o)
+	}
+	clk.Advance(time.Minute)
+	o = s.Evaluate()
+	if len(o.Items) != 2 || o.Items[1] != "sp19" || !o.Since.Equal(time.Date(2026, 12, 11, 19, 0, 0, 0, berlin)) {
+		t.Fatalf("with the special: %+v", o)
+	}
+	// Without item windows: all items (nil).
+	if o := s.SetInputs(Inputs{Manifest: manifest()}); o.Items != nil {
+		t.Fatalf("no windows: %+v", o.Items)
+	}
+}

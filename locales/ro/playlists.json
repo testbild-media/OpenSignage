@@ -35,5 +35,12 @@
   "tracks.noPresentations": "Prezentările întregi sunt posibile doar în listele de redare pentru un singur ecran. Adăugați în schimb diapozitive individuale sau media.",
   "tracks.one": "1 – toate afișează același lucru",
   "tracks.screens": "Ecrane",
-  "tracks.track": "Pista {n}"
+  "tracks.track": "Pista {n}",
+  "window.activeNow": "În intervalul orar: rulează acum",
+  "window.allLimited": "Toate elementele au un interval orar: când niciunul nu se aplică, ecranul rămâne negru.",
+  "window.always": "Întotdeauna",
+  "window.hint": "În afara intervalului orar, elementul este sărit; celelalte elemente continuă. Când un interval orar începe sau se termină, lista de redare reîncepe de la început. Ore în fusul orar al serverului ({tz}).",
+  "window.inactiveNow": "În afara intervalului orar: nu rulează acum",
+  "window.label": "Interval orar",
+  "window.limited": "Doar la anumite ore"
 }

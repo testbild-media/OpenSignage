@@ -47,7 +47,8 @@ let ws: WebSocket | null = null;
 let wantedPlaylist: string | null = null;
 let wantedAnchor: number | null = null;
 let wantedPosition = 1;
-const playWanted = (): void => sequencer.play(wantedPlaylist, wantedAnchor, wantedPosition);
+let wantedItems: string[] | null = null;
+const playWanted = (): void => sequencer.play(wantedPlaylist, wantedAnchor, wantedPosition, wantedItems);
 
 const assets: AssetResolver = {
   url(id, purpose) {
@@ -217,6 +218,7 @@ function handle(msg: AgentToPlayer): void {
       wantedPlaylist = msg.p.playlistId;
       wantedAnchor = msg.p.anchor ?? null;
       wantedPosition = msg.p.position && msg.p.position > 0 ? msg.p.position : 1;
+      wantedItems = msg.p.items ?? null;
       if (mode?.kind === 'playing') playWanted();
       break;
     case 'live':

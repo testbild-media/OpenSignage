@@ -243,6 +243,7 @@ export function ZonePreviewPage() {
                       playlistId={s.playlistId ?? null}
                       anchor={s.since ? Date.parse(s.since) : null}
                       position={s.position}
+                      items={s.items ?? null}
                       scaleMode={s.scaleMode}
                       width={s.width}
                       height={s.height}

@@ -35,5 +35,12 @@
   "tracks.noPresentations": "Hele presentaties zijn alleen mogelijk in afspeellijsten voor één scherm. Voeg in plaats daarvan losse dia’s of media toe.",
   "tracks.one": "1 – alle tonen hetzelfde",
   "tracks.screens": "Schermen",
-  "tracks.track": "Spoor {n}"
+  "tracks.track": "Spoor {n}",
+  "window.activeNow": "Binnen het tijdvenster: speelt nu",
+  "window.allLimited": "Alle items hebben een tijdvenster: als er geen geldt, blijft het scherm zwart.",
+  "window.always": "Altijd",
+  "window.hint": "Buiten het tijdvenster wordt het item overgeslagen; de andere items spelen verder. Als een tijdvenster begint of eindigt, begint de afspeellijst opnieuw. Tijden in de tijdzone van de server ({tz}).",
+  "window.inactiveNow": "Buiten het tijdvenster: speelt nu niet",
+  "window.label": "Tijdvenster",
+  "window.limited": "Alleen op bepaalde tijden"
 }

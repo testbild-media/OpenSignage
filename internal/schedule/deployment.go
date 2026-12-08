@@ -14,6 +14,9 @@ type Deployment struct {
 	Groups           []contracts.ManifestGroup
 	// Playlists contained in the deployment: only these can be played.
 	Playlists map[string]bool
+	// Items of the playlists (id -> items in order) for the time windows of single items;
+	// a playlist that is missing plays all its items.
+	Items map[string][]Item
 }
 
 // Screen is the state of one screen of the zone.
@@ -32,7 +35,7 @@ func (d Deployment) Evaluate(s Screen, now time.Time, loc *time.Location) Result
 			groupClosed = g.ClosedPlaylistID
 		}
 	}
-	return Evaluate(Input{
+	res := Evaluate(Input{
 		Rules:                 d.Rules,
 		ZoneID:                d.ZoneID,
 		GroupID:               s.GroupID,
@@ -44,4 +47,9 @@ func (d Deployment) Evaluate(s Screen, now time.Time, loc *time.Location) Result
 		Location:              loc,
 		PlaylistAvailable:     func(id string) bool { return d.Playlists[id] },
 	})
+	if res.PlaylistID != "" && res.Since != nil {
+		items, anchor := ActiveItems(d.Items[res.PlaylistID], *res.Since, now, loc)
+		res.Items, res.Since = items, &anchor
+	}
+	return res
 }

@@ -35,5 +35,12 @@
   "tracks.noPresentations": "As apresentações completas só são possíveis em listas de reprodução para um ecrã. Em vez disso, adicione diapositivos individuais ou multimédia.",
   "tracks.one": "1 – todos mostram o mesmo",
   "tracks.screens": "Ecrãs",
-  "tracks.track": "Faixa {n}"
+  "tracks.track": "Faixa {n}",
+  "window.activeNow": "Dentro da janela horária: em reprodução agora",
+  "window.allLimited": "Todas as entradas têm uma janela horária: quando nenhuma se aplica, o ecrã fica preto.",
+  "window.always": "Sempre",
+  "window.hint": "Fora da janela horária, a entrada é ignorada; as outras entradas continuam. Quando uma janela horária começa ou termina, a lista de reprodução recomeça do início. Horas no fuso horário do servidor ({tz}).",
+  "window.inactiveNow": "Fora da janela horária: não está em reprodução agora",
+  "window.label": "Janela horária",
+  "window.limited": "Só a determinadas horas"
 }

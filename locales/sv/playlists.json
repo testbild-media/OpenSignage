@@ -35,5 +35,12 @@
   "tracks.noPresentations": "Hela presentationer är bara möjliga i spellistor för en skärm. Lägg till enskilda slides eller media i stället.",
   "tracks.one": "1 – alla visar samma",
   "tracks.screens": "Skärmar",
-  "tracks.track": "Spår {n}"
+  "tracks.track": "Spår {n}",
+  "window.activeNow": "I sitt tidsfönster: spelas nu",
+  "window.allLimited": "Alla poster har ett tidsfönster: när inget gäller förblir skärmen svart.",
+  "window.always": "Alltid",
+  "window.hint": "Utanför tidsfönstret hoppas posten över, de andra posterna fortsätter. När ett tidsfönster börjar eller slutar börjar spellistan om från början. Tider i serverns tidszon ({tz}).",
+  "window.inactiveNow": "Utanför sitt tidsfönster: spelas inte nu",
+  "window.label": "Tidsfönster",
+  "window.limited": "Bara vid vissa tider"
 }

@@ -35,5 +35,12 @@
   "tracks.noPresentations": "Ganze Präsentationen gibt es nur in Playlisten für einen Bildschirm. Fügen Sie einzelne Folien oder Medien hinzu.",
   "tracks.one": "1 – alle zeigen dasselbe",
   "tracks.screens": "Bildschirme",
-  "tracks.track": "Spur {n}"
+  "tracks.track": "Spur {n}",
+  "window.activeNow": "Im Zeitfenster: läuft gerade",
+  "window.allLimited": "Alle Einträge haben ein Zeitfenster: Gilt gerade keines, bleibt der Bildschirm schwarz.",
+  "window.always": "Immer",
+  "window.hint": "Außerhalb des Zeitfensters wird der Eintrag übersprungen, die anderen Einträge laufen weiter. Beginnt oder endet ein Zeitfenster, startet die Playlist von vorn. Uhrzeiten in der Zeitzone des Servers ({tz}).",
+  "window.inactiveNow": "Außerhalb des Zeitfensters: läuft gerade nicht",
+  "window.label": "Zeitfenster",
+  "window.limited": "Nur zu bestimmten Zeiten"
 }

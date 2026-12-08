@@ -35,5 +35,12 @@
   "tracks.noPresentations": "Cijele prezentacije moguće su samo u popisima za reprodukciju za jedan zaslon. Umjesto toga dodajte pojedinačne slajdove ili medije.",
   "tracks.one": "1 – svi prikazuju isto",
   "tracks.screens": "Zasloni",
-  "tracks.track": "Traka {n}"
+  "tracks.track": "Traka {n}",
+  "window.activeNow": "U vremenskom prozoru: reproducira se sada",
+  "window.allLimited": "Sve stavke imaju vremenski prozor: kad nijedan ne vrijedi, zaslon ostaje crn.",
+  "window.always": "Uvijek",
+  "window.hint": "Izvan vremenskog prozora stavka se preskače, a ostale stavke se nastavljaju reproducirati. Kad vremenski prozor počne ili završi, popis za reprodukciju počinje ispočetka. Vremena u vremenskoj zoni poslužitelja ({tz}).",
+  "window.inactiveNow": "Izvan vremenskog prozora: trenutačno se ne reproducira",
+  "window.label": "Vremenski prozor",
+  "window.limited": "Samo u određeno vrijeme"
 }

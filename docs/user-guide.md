@@ -93,6 +93,17 @@ duration; each track holds a slide or a medium for one place of a display group 
 cell shows the same as track 1). The screen at place *n* plays track *n*, places without a
 track of their own play track 1.
 
+**Time window of an entry:** an entry can play only at certain times – *Edit entry* → *Time
+window* → *Only at certain times*: weekdays, start and end, if wanted only between two dates,
+in the time zone of the server (the same choices as the window of a time schedule rule).
+Outside its window the entry is skipped and the others keep playing. Example: the drinks menu
+always, and after it the special of the hour – one entry per special, each with its hour.
+When a window starts or ends, the playlist starts over from its first entry that plays, on
+all screens at the same moment. The clock badge of an entry is green while its window
+applies. The zones that show the playlist need no rule per hour: one rule (e.g. the default
+rule of each zone) is enough, and every zone with this playlist follows the same windows.
+When every entry has a window and none applies, the screen stays black.
+
 ## Time schedules
 
 A zone has one **default rule** (always active) and any number of rules with a **time

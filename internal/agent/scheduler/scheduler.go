@@ -8,6 +8,7 @@ import (
 	"context"
 	"log/slog"
 	"maps"
+	"slices"
 	"sync"
 	"time"
 
@@ -49,12 +50,16 @@ type Output struct {
 	Ticker *wire.PlayerTicker // ticker of the active rule (nil = none)
 	// Since anchors the synchronous playback of the playlist (zero = none).
 	Since time.Time
+	// Items of the playlist that play now (nil = all): items with a time window play only
+	// inside it.
+	Items []string
 }
 
 // Equal compares two outputs.
 func (o Output) Equal(p Output) bool {
 	sameTicker := (o.Ticker == nil) == (p.Ticker == nil) && (o.Ticker == nil || *o.Ticker == *p.Ticker)
-	return o.Source == p.Source && o.Reason == p.Reason && maps.Equal(o.Prices, p.Prices) && sameTicker && o.Since.Equal(p.Since)
+	return o.Source == p.Source && o.Reason == p.Reason && maps.Equal(o.Prices, p.Prices) && sameTicker && o.Since.Equal(p.Since) &&
+		(o.Items == nil) == (p.Items == nil) && slices.Equal(o.Items, p.Items)
 }
 
 // Scheduler holds the inputs and the last output.
@@ -140,8 +145,12 @@ func (s *Scheduler) Evaluate() Output {
 	s.out, s.have = out, true
 	s.mu.Unlock()
 	if changed {
-		slog.Info("schedule result", "kind", out.Source.Kind, "playlist", out.Source.PlaylistID,
-			"rule", out.Source.RuleID, "reason", out.Reason, "prices", len(out.Prices))
+		attrs := []any{"kind", out.Source.Kind, "playlist", out.Source.PlaylistID,
+			"rule", out.Source.RuleID, "reason", out.Reason, "prices", len(out.Prices)}
+		if out.Items != nil {
+			attrs = append(attrs, "items", out.Items)
+		}
+		slog.Info("schedule result", attrs...)
 		if s.onChange != nil {
 			s.onChange(out)
 		}
@@ -161,14 +170,21 @@ func compute(in Inputs, loc *time.Location, now time.Time) Output {
 	}
 	m := in.Manifest
 	playlists := make(map[string]bool, len(m.Playlists))
+	items := map[string][]schedule.Item{}
 	for _, p := range m.Playlists {
 		playlists[p.ID] = true
+		if slices.ContainsFunc(p.Items, func(it wire.PlaylistItem) bool { return it.Window != nil }) {
+			for _, it := range p.Items {
+				items[p.ID] = append(items[p.ID], schedule.Item{ID: it.ID, Window: it.Window})
+			}
+		}
 	}
-	d := schedule.Deployment{ZoneID: m.ZoneID, Rules: m.Rules, ClosedPlaylistID: m.ClosedPlaylistID, Groups: m.Groups, Playlists: playlists}
+	d := schedule.Deployment{ZoneID: m.ZoneID, Rules: m.Rules, ClosedPlaylistID: m.ClosedPlaylistID, Groups: m.Groups, Playlists: playlists, Items: items}
 	res := d.Evaluate(schedule.Screen{GroupID: in.GroupID, ZoneClosed: in.ZoneClosed, ClosedSince: in.ClosedSince}, now, loc)
 	if res.Since != nil {
 		out.Since = *res.Since
 	}
+	out.Items = res.Items
 	if res.Prices != nil {
 		out.Prices = res.Prices
 	}

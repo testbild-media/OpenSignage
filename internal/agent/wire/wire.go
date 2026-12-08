@@ -483,6 +483,8 @@ type PlaylistItem struct {
 	PresentationID string   `json:"presentationId,omitempty"`
 	Play           PlayMode `json:"play"`
 	Fit            string   `json:"fit,omitempty"`
+	// Window: the item plays only inside it (nil = always).
+	Window *contracts.Window `json:"window,omitempty"`
 }
 
 // PlayMode is { mode: "duration", ms } | { mode: "repeat", count }.
@@ -608,6 +610,9 @@ type PlayerSource struct {
 	// Position of the screen in its display group: it plays that track of a playlist for
 	// several screens (track 1 when the playlist has fewer tracks).
 	Position int `json:"position"`
+	// Items: the ids of the items that play now (null = all). Items with a time window
+	// outside of it are left out; an empty list shows nothing.
+	Items []string `json:"items"`
 }
 
 // PlayerLive carries the zone live state plus the schedule-effective prices.

@@ -34,6 +34,9 @@ type previewScreen struct {
 	PlaylistID string `json:"playlistId,omitempty"`
 	RuleID     string `json:"ruleId,omitempty"`
 	Since      string `json:"since,omitempty"`
+	// Items of the playlist that play at the moment (null = all; items with a time window
+	// outside of it are left out).
+	Items []string `json:"items"`
 }
 
 type previewRule struct {
@@ -129,16 +132,29 @@ func (m *Module) zonePreview(w http.ResponseWriter, r *http.Request, p *core.Pri
 	st.Zone.State = state
 
 	d := schedule.Deployment{ZoneID: zoneID, Rules: man.Rules, ClosedPlaylistID: man.ClosedPlaylistID, Groups: man.Groups,
-		Playlists: map[string]bool{}}
+		Playlists: map[string]bool{}, Items: map[string][]schedule.Item{}}
 	tracks := map[string]int{} // playlist id -> screens it is made for (tracks)
 	for _, raw := range man.Playlists {
 		var pl struct {
 			ID      string `json:"id"`
 			Screens int    `json:"screens"`
+			Items   []struct {
+				ID     string            `json:"id"`
+				Window *contracts.Window `json:"window"`
+			} `json:"items"`
 		}
 		if json.Unmarshal(raw, &pl) == nil && pl.ID != "" {
 			d.Playlists[pl.ID] = true
 			tracks[pl.ID] = pl.Screens
+			items := make([]schedule.Item, 0, len(pl.Items))
+			windowed := false
+			for _, it := range pl.Items {
+				items = append(items, schedule.Item{ID: it.ID, Window: it.Window})
+				windowed = windowed || it.Window != nil
+			}
+			if windowed {
+				d.Items[pl.ID] = items
+			}
 		}
 	}
 	closed := state == contracts.ZoneClosed
@@ -168,7 +184,7 @@ func (m *Module) zonePreview(w http.ResponseWriter, r *http.Request, p *core.Pri
 
 	screen := func(s previewScreen) previewScreen {
 		res := eval(s.GroupID)
-		s.Kind, s.PlaylistID, s.RuleID = res.Kind, res.PlaylistID, res.RuleID
+		s.Kind, s.PlaylistID, s.RuleID, s.Items = res.Kind, res.PlaylistID, res.RuleID, res.Items
 		if res.Since != nil {
 			s.Since = res.Since.In(loc).Format(time.RFC3339Nano)
 		}

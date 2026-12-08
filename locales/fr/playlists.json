@@ -35,5 +35,12 @@
   "tracks.noPresentations": "Les présentations entières ne sont possibles que dans les listes de lecture pour un seul écran. Ajoutez plutôt des diapositives ou des médias individuels.",
   "tracks.one": "1 – tous affichent la même chose",
   "tracks.screens": "Écrans",
-  "tracks.track": "Piste {n}"
+  "tracks.track": "Piste {n}",
+  "window.activeNow": "Dans sa plage horaire : diffusé en ce moment",
+  "window.allLimited": "Tous les éléments ont une plage horaire : quand aucune ne s’applique, l’écran reste noir.",
+  "window.always": "Toujours",
+  "window.hint": "En dehors de la plage horaire, l’élément est ignoré ; les autres éléments continuent. Quand une plage horaire commence ou se termine, la liste de lecture reprend depuis le début. Heures dans le fuseau horaire du serveur ({tz}).",
+  "window.inactiveNow": "Hors de sa plage horaire : pas diffusé en ce moment",
+  "window.label": "Plage horaire",
+  "window.limited": "Seulement à certaines heures"
 }

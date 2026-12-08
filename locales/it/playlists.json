@@ -35,5 +35,12 @@
   "tracks.noPresentations": "Le presentazioni intere sono possibili solo nelle playlist per un solo schermo. Aggiungi invece singole diapositive o media.",
   "tracks.one": "1 – tutti mostrano lo stesso",
   "tracks.screens": "Schermi",
-  "tracks.track": "Traccia {n}"
+  "tracks.track": "Traccia {n}",
+  "window.activeNow": "Nella sua fascia oraria: in riproduzione ora",
+  "window.allLimited": "Tutte le voci hanno una fascia oraria: quando non ne vale nessuna, lo schermo resta nero.",
+  "window.always": "Sempre",
+  "window.hint": "Fuori dalla fascia oraria la voce viene saltata; le altre voci continuano. Quando una fascia oraria inizia o finisce, la playlist riparte dall’inizio. Orari nel fuso orario del server ({tz}).",
+  "window.inactiveNow": "Fuori dalla sua fascia oraria: non in riproduzione ora",
+  "window.label": "Fascia oraria",
+  "window.limited": "Solo in determinati orari"
 }

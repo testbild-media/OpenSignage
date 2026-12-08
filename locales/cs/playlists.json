@@ -35,5 +35,12 @@
   "tracks.noPresentations": "Celé prezentace jsou možné jen v playlistech pro jednu obrazovku. Přidejte místo toho jednotlivé snímky nebo média.",
   "tracks.one": "1 – všechny zobrazují totéž",
   "tracks.screens": "Obrazovky",
-  "tracks.track": "Stopa {n}"
+  "tracks.track": "Stopa {n}",
+  "window.activeNow": "V časovém okně: právě běží",
+  "window.allLimited": "Všechny položky mají časové okno: když neplatí žádné, obrazovka zůstane černá.",
+  "window.always": "Vždy",
+  "window.hint": "Mimo časové okno se položka přeskočí, ostatní položky běží dál. Když časové okno začne nebo skončí, playlist začne znovu od začátku. Časy v časovém pásmu serveru ({tz}).",
+  "window.inactiveNow": "Mimo časové okno: právě neběží",
+  "window.label": "Časové okno",
+  "window.limited": "Jen v určitých časech"
 }
