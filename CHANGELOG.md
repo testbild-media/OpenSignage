@@ -4,6 +4,20 @@ All notable changes to OpenSignage are documented in this file. The format is ba
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/).
 
+## 1.5.1 – 2026-12-08
+
+Time windows are quicker to set up one after the other. Installations on 1.x update from the
+web interface (Settings → Updates); no installer needed.
+
+### Added
+- Playlists: an entry that gets a time window starts right after the window of the entry
+  before it, with the same length (e.g. 19:00–20:00 after 18:00–19:00) – the dialog says
+  which entry it comes from. For a special per hour only the time of the last one needs a
+  look.
+- Time schedules: *Duplicate* opens a new rule with everything of the original and its time
+  window right after the original's; only the image, the playlist or the time is left to
+  change.
+
 ## 1.5.0 – 2026-12-08
 
 Time windows for single playlist entries, and images that time schedules swap. Installations
