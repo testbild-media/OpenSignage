@@ -4,6 +4,26 @@ All notable changes to OpenSignage are documented in this file. The format is ba
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/).
 
+## 1.5.0 – 2026-12-08
+
+Time windows for single playlist entries, and images that time schedules swap. Installations
+on 1.x update from the web interface (Settings → Updates); no installer needed. A player
+plays the new content once it runs 1.5.0 (until then it keeps its last deployment).
+
+### Added
+- Playlists: an entry can play only at certain times (*Edit entry* → *Time window*: weekdays,
+  start and end, if wanted only between two dates). Outside its window the entry is skipped
+  and the others keep playing – e.g. the drinks menu always and after it the special of the
+  hour: one playlist and one rule instead of a playlist and a rule per hour. Zones that show
+  the playlist follow the same windows. When a window starts or ends, the playlist starts
+  over, on all screens at the same moment. A clock badge shows the window of each entry,
+  green while it applies; the zone preview shows the entries of the chosen moment.
+- Time schedules: a rule can swap an image. In the presentation editor an image gets a
+  placeholder name (e.g. "Special"); a rule sets another image for that name while it is
+  active. Every placeholder of that name shows it on the screens and in the zone preview;
+  outside the rules the presentation's own image appears. Overlapping rules may not swap the
+  same placeholder; the media library lists the rule as a user of the image.
+
 ## 1.4.9 – 2026-11-08
 
 Players recover from a frozen or black picture by themselves, and updates survive a power cut
