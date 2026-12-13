@@ -75,6 +75,10 @@ func (m *Module) Routes(rt *core.Router) {
 	rt.Scoped("POST /api/v1/schedules", op, m.createSchedule)
 	rt.Scoped("PATCH /api/v1/schedules/{id}", op, m.updateSchedule)
 	rt.Scoped("DELETE /api/v1/schedules/{id}", op, m.deleteSchedule)
+	rt.Scoped("GET /api/v1/schedule-entries", op, m.listEntries)
+	rt.Scoped("POST /api/v1/schedule-events", op, m.createEvent)
+	rt.Scoped("PATCH /api/v1/schedule-events/{id}", op, m.updateEvent)
+	rt.Scoped("DELETE /api/v1/schedule-events/{id}", op, m.deleteEvent)
 }
 
 // emit publishes an event; callers invoke it only after the transaction committed.

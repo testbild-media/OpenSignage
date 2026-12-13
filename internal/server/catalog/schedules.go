@@ -34,7 +34,7 @@ const ruleOrder = ` ORDER BY CASE scope WHEN 'global' THEN 0 WHEN 'zone' THEN 1 
 func loadRules(ctx context.Context, q modkit.Queryer, where string, args ...any) ([]contracts.Rule, error) {
 	rows, err := q.QueryContext(ctx, `SELECT id, revision, name, scope, COALESCE(zone_id, ''), days, start_time, end_time,
 		COALESCE(date_from, ''), COALESCE(date_until, ''), COALESCE(playlist_id, ''), enabled, ticker_text,
-		COALESCE(ticker_template_id, ''), ticker_hide FROM schedule_rules `+where+ruleOrder, args...)
+		COALESCE(ticker_template_id, ''), ticker_hide, COALESCE(event_id, ''), event_part FROM schedule_rules `+where+ruleOrder, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -46,7 +46,7 @@ func loadRules(ctx context.Context, q modkit.Queryer, where string, args ...any)
 		var tickerTemplate, from, until string
 		var enabled, tickerHide int
 		if err := rows.Scan(&r.ID, &r.Revision, &r.Name, &r.Scope, &r.ZoneID, &days, &start, &end, &from, &until, &r.PlaylistID, &enabled,
-			&tickerText, &tickerTemplate, &tickerHide); err != nil {
+			&tickerText, &tickerTemplate, &tickerHide, &r.EventID, &r.EventPart); err != nil {
 			rows.Close()
 			return nil, err
 		}
@@ -577,24 +577,7 @@ func (m *Module) createSchedule(w http.ResponseWriter, r *http.Request, p *core.
 		if err := validateRule(r.Context(), tx, &rule, m.app.Settings.Get().Currency); err != nil {
 			return err
 		}
-		days, start, end := ruleDays(&rule)
-		from, until := rulePeriod(&rule)
-		now := db.Now()
-		tickerText, tickerTemplate, tickerHide := ruleTickerCols(&rule)
-		if _, err := tx.ExecContext(r.Context(), `INSERT INTO schedule_rules(id, name, scope, zone_id, days, start_time, end_time,
-			date_from, date_until, playlist_id, enabled, ticker_text, ticker_template_id, ticker_hide, revision, created_at, updated_at)
-			VALUES (?, ?, ?, NULLIF(?, ''), ?, ?, ?, ?, ?, NULLIF(?, ''), ?, ?, NULLIF(?, ''), ?, 1, ?, ?)`,
-			rule.ID, rule.Name, rule.Scope, rule.ZoneID, days, start, end, from, until, rule.PlaylistID, db.Bool(rule.Enabled),
-			tickerText, tickerTemplate, tickerHide, now, now); err != nil {
-			return err
-		}
-		if err := writePrices(r.Context(), tx, &rule); err != nil {
-			return err
-		}
-		if err := writeGroupPlaylists(r.Context(), tx, &rule); err != nil {
-			return err
-		}
-		if err := writeImages(r.Context(), tx, &rule); err != nil {
+		if err := insertRule(r.Context(), tx, &rule); err != nil {
 			return err
 		}
 		var err error
@@ -625,6 +608,9 @@ func (m *Module) updateSchedule(w http.ResponseWriter, r *http.Request, p *core.
 		var err error
 		if old, err = loadRule(r.Context(), tx, id); err != nil {
 			return err
+		}
+		if old.EventID != "" {
+			return errPartOfEvent
 		}
 		if old.Revision != req.Revision {
 			return conflictWithRevision(old.Revision)
@@ -681,6 +667,34 @@ func (m *Module) updateSchedule(w http.ResponseWriter, r *http.Request, p *core.
 	return httpx.OK(w, out)
 }
 
+// insertRule stores a new rule with its prices, group playlists and images (Revision and,
+// for rules of an event, EventID and EventPart as given).
+func insertRule(ctx context.Context, tx *sql.Tx, r *contracts.Rule) error {
+	days, start, end := ruleDays(r)
+	from, until := rulePeriod(r)
+	now := db.Now()
+	tickerText, tickerTemplate, tickerHide := ruleTickerCols(r)
+	revision := r.Revision
+	if revision <= 0 {
+		revision = 1
+	}
+	if _, err := tx.ExecContext(ctx, `INSERT INTO schedule_rules(id, name, scope, zone_id, days, start_time, end_time,
+		date_from, date_until, playlist_id, enabled, ticker_text, ticker_template_id, ticker_hide, revision, event_id, event_part,
+		created_at, updated_at)
+		VALUES (?, ?, ?, NULLIF(?, ''), ?, ?, ?, ?, ?, NULLIF(?, ''), ?, ?, NULLIF(?, ''), ?, ?, NULLIF(?, ''), ?, ?, ?)`,
+		r.ID, r.Name, r.Scope, r.ZoneID, days, start, end, from, until, r.PlaylistID, db.Bool(r.Enabled),
+		tickerText, tickerTemplate, tickerHide, revision, r.EventID, r.EventPart, now, now); err != nil {
+		return err
+	}
+	if err := writePrices(ctx, tx, r); err != nil {
+		return err
+	}
+	if err := writeGroupPlaylists(ctx, tx, r); err != nil {
+		return err
+	}
+	return writeImages(ctx, tx, r)
+}
+
 // ruleTickerCols maps the rule's ticker to its columns (text NULL = no ticker; hide = 1
 // hides the ticker of lower rules).
 func ruleTickerCols(r *contracts.Rule) (text any, templateID string, hide int) {
@@ -712,6 +726,9 @@ func (m *Module) deleteSchedule(w http.ResponseWriter, r *http.Request, p *core.
 		}
 		if !ruleEditable(p, &old) {
 			return httpx.ErrForbidden
+		}
+		if old.EventID != "" {
+			return errPartOfEvent
 		}
 		if _, err := tx.ExecContext(r.Context(), `DELETE FROM schedule_rules WHERE id = ?`, id); err != nil {
 			return err

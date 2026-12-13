@@ -124,6 +124,7 @@
   "package_checksum_mismatch": "Un fișier descărcat este deteriorat (suma de control nu corespunde). Descărcați-l din nou.",
   "package_invalid": "Pachetul de actualizare nu este valid.",
   "pairing_not_found": "Niciun dispozitiv nu așteaptă să fie preluat cu acest PIN. Verificați PIN-ul afișat pe ecran; este valabil doar un timp limitat.",
+  "part_of_event": "Această regulă aparține unui interval orar cu mai multe modificări; modificați-o acolo.",
   "playlist_archived": "Lista de redare este arhivată. Restaurați-o mai întâi.",
   "playlist_in_use": "Lista de redare este încă folosită în programe orare sau zone. Eliminați-o mai întâi de acolo.",
   "presentation_archived": "Prezentarea este arhivată. Restaurați-o mai întâi.",

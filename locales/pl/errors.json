@@ -124,6 +124,7 @@
   "package_checksum_mismatch": "Pobrany plik jest uszkodzony (niezgodna suma kontrolna). Pobierz go ponownie.",
   "package_invalid": "Pakiet aktualizacji jest nieprawidłowy.",
   "pairing_not_found": "Żadne urządzenie nie czeka na przejęcie z tym PIN-em. Sprawdź PIN wyświetlany na ekranie; jest ważny tylko przez ograniczony czas.",
+  "part_of_event": "Ta reguła należy do okna czasowego z kilkoma zmianami; zmień ją tam.",
   "playlist_archived": "Playlista jest zarchiwizowana. Najpierw ją przywróć.",
   "playlist_in_use": "Playlista jest nadal używana w harmonogramach lub strefach. Najpierw ją tam usuń.",
   "presentation_archived": "Prezentacja jest zarchiwizowana. Najpierw ją przywróć.",

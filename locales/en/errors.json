@@ -124,6 +124,7 @@
   "package_checksum_mismatch": "A downloaded file is damaged (checksum mismatch). Download it again.",
   "package_invalid": "The update package is invalid.",
   "pairing_not_found": "No device is waiting to be taken over with this PIN. Check the PIN shown on the screen; it is only valid for a limited time.",
+  "part_of_event": "This rule belongs to a time window with several changes; change it there.",
   "playlist_archived": "The playlist is archived. Restore it first.",
   "playlist_in_use": "The playlist is still used by Time Schedules or zones. Remove it there first.",
   "presentation_archived": "The presentation is archived. Restore it first.",

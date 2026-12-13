@@ -1,4 +1,4 @@
-/* Time schedules: sections per zone, weekly timeline, now panel, rule editor. */
+/* Time schedules: what runs now, the table of time windows with filters, the default rules, editors. */
 .link-btn {
   background: none;
   border: 0;
@@ -101,174 +101,8 @@
   font-size: 12px;
 }
 
-/* Weekly timeline */
-.tl {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  user-select: none;
-}
-.tl-row {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
-  align-items: stretch;
-  gap: 8px;
-}
-.tl-day {
-  font-size: 12px;
-  color: var(--os-text-muted);
-  align-self: center;
-}
-.tl-row.today .tl-day {
-  color: var(--os-primary);
-  font-weight: 600;
-}
-.tl-date {
-  display: block;
-  font-size: 11px;
-  font-weight: 400;
-  color: var(--os-text-faint);
-}
-.tl-hours {
-  position: relative;
-  height: 16px;
-}
-.tl-hours span {
-  position: absolute;
-  transform: translateX(-50%);
-  font-size: 10px;
-  color: var(--os-text-faint);
-}
-.tl-hours span:first-child {
-  transform: none;
-}
-.tl-hours span:last-child {
-  transform: translateX(-100%);
-}
-.tl-track {
-  position: relative;
-  height: 30px;
-  background: var(--os-bg);
-  border: 1px solid var(--os-border);
-  border-radius: 4px;
-  overflow: hidden;
-}
-.two-lanes .tl-track {
-  height: 40px;
-}
-.tl-grid {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  background: var(--os-border);
-  opacity: 0.6;
-}
-.tl-block {
-  position: absolute;
-  top: 3px;
-  bottom: 3px;
-  min-width: 3px;
-  padding: 0 6px;
-  border: 1px solid transparent;
-  border-radius: 4px;
-  font: inherit;
-  font-size: 11px;
-  font-weight: 600;
-  text-align: left;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  cursor: pointer;
-}
-.tl-block span {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.two-lanes .tl-block.lane-zone {
-  bottom: 50%;
-  margin-bottom: 1px;
-}
-.two-lanes .tl-block.lane-global {
-  top: 50%;
-  margin-top: 1px;
-}
-.tl-block.lane-zone,
-.tl-legend i.lane-zone {
-  background: var(--os-primary);
-  color: #1b1208;
-}
-.tl-block.lane-global,
-.tl-legend i.lane-global {
-  background: #4f9e93;
-  color: #0e1d1b;
-}
-.tl-block.prices-only {
-  background: transparent;
-  border: 1px dashed currentColor;
-}
-.tl-block.lane-zone.prices-only {
-  color: var(--os-primary);
-}
-.tl-block.lane-global.prices-only {
-  color: #6fc2b6;
-}
-.tl-block.disabled {
-  opacity: 0.35;
-  background-image: repeating-linear-gradient(135deg, transparent 0 4px, rgba(0, 0, 0, 0.35) 4px 8px);
-}
-.tl-block.continued {
-  border-top-left-radius: 0;
-  border-bottom-left-radius: 0;
-}
-.tl-block.continues {
-  border-top-right-radius: 0;
-  border-bottom-right-radius: 0;
-}
-.tl-block:focus-visible {
-  outline: 2px solid var(--os-text);
-  outline-offset: 1px;
-}
-.tl-now {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  margin-left: -1px;
-  background: #ff4d4d;
-  pointer-events: none;
-}
-.tl-legend {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 14px;
-  margin: 6px 0 0 52px;
-  font-size: 11px;
-  color: var(--os-text-muted);
-}
-.tl-legend span {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-.tl-legend i {
-  display: inline-block;
-  width: 14px;
-  height: 10px;
-  border-radius: 2px;
-}
-.tl-legend i.prices-only {
-  border: 1px dashed var(--os-text-muted);
-}
-.tl-legend i.disabled {
-  background: var(--os-border-strong);
-  opacity: 0.6;
-}
-
-/* Rule editor */
-.rule-form {
+/* Editors: a time window (head, changes) and the default rule; one change is a two-column grid. */
+.change-fields {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 20px 24px;
@@ -408,7 +242,7 @@
   border-color: var(--os-danger);
 }
 @media (max-width: 900px) {
-  .rule-form {
+  .change-fields {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -452,18 +286,7 @@
   font-weight: 500;
 }
 
-/* Week navigation above the timeline; the period of a dated rule in the table. */
-.tl-nav {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-  font-size: 14px;
-}
-.tl-nav .link-btn {
-  color: var(--os-accent);
-  font-size: 13px;
-}
+/* The period of a dated time window in the table. */
 .rule-period {
   display: flex;
   flex-wrap: wrap;
@@ -471,4 +294,115 @@
   gap: 4px 8px;
   margin-top: 2px;
   font-size: 13px;
+}
+
+/* What runs now: one card per zone. */
+.now-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+.now-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* Filters above the table of time windows. */
+.schedule-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 16px;
+}
+.schedule-filters .field {
+  margin: 0;
+  min-width: 180px;
+}
+.schedule-date,
+.schedule-expired {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.schedule-date .input {
+  width: auto;
+}
+
+/* The table: one line per change (its zones, then what it sets). */
+.entries-table .entry-time {
+  white-space: nowrap;
+}
+.entries-table tr.entry-running td {
+  background: rgba(46, 160, 67, 0.08);
+}
+.entry-change {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  padding: 2px 0;
+}
+.entry-change + .entry-change {
+  border-top: 1px dashed var(--os-border);
+}
+.entry-zones {
+  font-weight: 600;
+}
+.entry-zones::after {
+  content: ' →';
+  font-weight: 400;
+  color: var(--os-text-faint);
+}
+.entry-what {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+/* Time window editor: head (name, window, switch), then one card per change. */
+.event-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.event-head {
+  max-width: 640px;
+}
+.event-changes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.event-changes > p {
+  margin: -6px 0 0;
+}
+.event-changes h3 {
+  margin: 0;
+  font-size: 14px;
+}
+.event-change {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.event-change-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.event-change-head h4 {
+  margin: 0;
+  font-size: 14px;
+}
+.zone-toggles {
+  max-width: none;
+}
+.zone-toggles > button {
+  min-width: 0;
+  padding: 0 12px;
 }

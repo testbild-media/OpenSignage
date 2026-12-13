@@ -213,7 +213,9 @@ Rule { id, revision, name, scope: "zone"|"global"|"default", zoneId?,
        playlistId?: string, groupPlaylists?: [{ groupId | "ungrouped", playlistId }],
        prices: [{ productId | categoryId, price: Money }],
        ticker?: { hide?, text, templateId?, template?: TickerTemplate (resolved in manifests) },
-       images?: [{ slot, assetId }], enabled }
+       images?: [{ slot, assetId }], enabled, eventId?, eventPart? }
+Event { id, revision, name, window: Window, enabled,
+        changes: [{ zoneIds: [], allZones?, playlistId?, groupPlaylists?, prices, ticker?, images? }] }
 ```
 A rule changes only what it sets – the playlist of all screens, of single
 display groups of its zone (or the screens without group), prices, showing or hiding the
@@ -243,6 +245,24 @@ answer. Screens and the zone preview show the swapped image, the editor and thum
 element's own. `GET /api/v1/schedules/slots` lists the placeholder names of the
 presentations the user can see (drafts) with those presentations, for the rule dialog and
 the editor.
+Events: one time window with several changes – e.g. zones 1–3 get playlist A, zone 4
+playlist B with a ticker. Every change sets what a rule sets for some zones, or for all zones;
+`Event.Rules()` turns it into one zone rule per zone (a change of all zones: one global rule)
+that shares the event's name, window and switch and carries `eventId` and `eventPart` (the
+number of the change). Screens, manifests, the zone preview and the overlap checks see only
+these rules – an event needs no new agent. `schedule_events` keeps name and revision; the
+rules are written only through `POST/PATCH/DELETE /api/v1/schedule-events` (PATCH takes any of
+name, window, enabled, changes with the event's revision; `PATCH/DELETE /api/v1/schedules/{id}`
+of a rule of an event: 409 `part_of_event`). A save checks every rule like a rule of its own
+(rights, references, overlaps – also between the changes of the event: two changes that set
+the same thing in a zone are `window_overlap` with `part` and `zoneId`; field errors are named
+`changes[n].…`) and keeps the id of a rule for the same change and zone. Display group
+playlists need a change of one zone. `POST` with `replaceRule { id, revision }` turns a
+standalone rule with a window into an event (it keeps its id). Operators limited to zones see
+the changes of their zones and change an event only when they may change all its zones; a
+change of all zones needs the right for global rules. `GET /api/v1/schedule-entries` lists
+for the schedule page the events and the standalone rules with a window (as events with one
+change, `kind: "rule"`), sorted by start time, each with `editable`, plus the default rules.
 Resolution (first match wins): 0) zone CLOSED with closed playlist, 1) active zone window
 with valid playlist, 2) active global window with valid playlist, 3) zone default rule with
 valid playlist, 4) nothing → cleared. Price per product: zone window → global window →
@@ -503,7 +523,7 @@ restarted on panic). Pattern to copy: `internal/server/users`.
 | `system` | settings, certificates, backup/restore, storage dashboard | settings |
 | `media` | media_*, blobs, uploads, font_faces | media, content |
 | `content` | presentations*, playlists*, content_refs | content |
-| `catalog` | categories, products, product_variants, zone_product_status, zone_variant_status, zones, ticker_templates, schedule_*, content_refs of products and rules | products, zones, live, content |
+| `catalog` | categories, products, product_variants, zone_product_status, zone_variant_status, zones, ticker_templates, schedule_* (rules, events), content_refs of products and rules | products, zones, live, content |
 | `devices` | devices, pairing_requests, deployments*, device_deployments, live hub, device link | devices |
 | `updates` | releases, update_runs, device_updates, device_platforms, settings.trustedKeys, `<data>/updates/` (incl. `update-state.json`) | updates |
 

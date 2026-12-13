@@ -124,6 +124,7 @@
   "package_checksum_mismatch": "Lejupielādētais fails ir bojāts (kontrolsumma nesakrīt). Lejupielādējiet to vēlreiz.",
   "package_invalid": "Atjauninājuma pakotne nav derīga.",
   "pairing_not_found": "Neviena ierīce negaida pārņemšanu ar šo PIN. Pārbaudiet ekrānā redzamo PIN; tas ir derīgs tikai ierobežotu laiku.",
+  "part_of_event": "Šis noteikums pieder laika logam ar vairākām izmaiņām; mainiet to tur.",
   "playlist_archived": "Atskaņošanas saraksts ir arhivēts. Vispirms to atjaunojiet.",
   "playlist_in_use": "Atskaņošanas sarakstu joprojām izmanto laika grafiki vai zonas. Vispirms noņemiet to tur.",
   "presentation_archived": "Prezentācija ir arhivēta. Vispirms to atjaunojiet.",

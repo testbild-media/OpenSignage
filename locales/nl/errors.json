@@ -124,6 +124,7 @@
   "package_checksum_mismatch": "Een gedownload bestand is beschadigd (controlesom komt niet overeen). Download het opnieuw.",
   "package_invalid": "Het updatepakket is ongeldig.",
   "pairing_not_found": "Er wacht geen apparaat op overname met deze pincode. Controleer de pincode op het scherm; deze is maar beperkte tijd geldig.",
+  "part_of_event": "Deze regel hoort bij een tijdvenster met meerdere wijzigingen; wijzig hem daar.",
   "playlist_archived": "De afspeellijst is gearchiveerd. Herstel deze eerst.",
   "playlist_in_use": "De afspeellijst wordt nog gebruikt door tijdschema’s of zones. Verwijder hem daar eerst.",
   "presentation_archived": "De presentatie is gearchiveerd. Herstel deze eerst.",

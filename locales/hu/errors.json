@@ -124,6 +124,7 @@
   "package_checksum_mismatch": "Egy letöltött fájl sérült (az ellenőrzőösszeg nem egyezik). Töltse le újra.",
   "package_invalid": "A frissítőcsomag érvénytelen.",
   "pairing_not_found": "Egyetlen eszköz sem vár átvételre ezzel a PIN-kóddal. Ellenőrizze a képernyőn látható PIN-kódot; csak korlátozott ideig érvényes.",
+  "part_of_event": "Ez a szabály egy több módosítást tartalmazó időablakhoz tartozik; ott módosítsa.",
   "playlist_archived": "A lejátszási lista archiválva van. Először állítsa vissza.",
   "playlist_in_use": "A lejátszási listát még időbeosztások vagy zónák használják. Először ott távolítsa el.",
   "presentation_archived": "A prezentáció archiválva van. Először állítsa vissza.",

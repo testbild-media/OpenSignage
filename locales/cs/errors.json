@@ -124,6 +124,7 @@
   "package_checksum_mismatch": "Stažený soubor je poškozený (kontrolní součet nesouhlasí). Stáhněte ho znovu.",
   "package_invalid": "Balíček aktualizace je neplatný.",
   "pairing_not_found": "Žádné zařízení nečeká na převzetí s tímto PIN. Zkontrolujte PIN zobrazený na obrazovce; platí jen omezenou dobu.",
+  "part_of_event": "Toto pravidlo patří k časovému oknu s více změnami; upravte ho tam.",
   "playlist_archived": "Playlist je archivován. Nejprve ho obnovte.",
   "playlist_in_use": "Playlist se stále používá v časových plánech nebo zónách. Nejprve ho tam odeberte.",
   "presentation_archived": "Prezentace je archivována. Nejprve ji obnovte.",

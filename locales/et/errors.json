@@ -124,6 +124,7 @@
   "package_checksum_mismatch": "Allalaaditud fail on rikutud (kontrollsumma ei klapi). Laadi see uuesti alla.",
   "package_invalid": "Uuenduspakett on kehtetu.",
   "pairing_not_found": "Ükski seade ei oota selle PIN-iga ülevõtmist. Kontrolli ekraanil kuvatud PIN-i; see kehtib ainult piiratud aja.",
+  "part_of_event": "See reegel kuulub mitme muudatusega ajaaknasse; muutke seda seal.",
   "playlist_archived": "Esitusloend on arhiveeritud. Taasta see esmalt.",
   "playlist_in_use": "Esitusloendit kasutatakse veel ajakavades või tsoonides. Eemalda see esmalt sealt.",
   "presentation_archived": "Esitlus on arhiveeritud. Taasta see esmalt.",

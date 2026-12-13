@@ -124,6 +124,7 @@
   "package_checksum_mismatch": "Atsisiųstas failas sugadintas (nesutampa kontrolinė suma). Atsisiųskite jį dar kartą.",
   "package_invalid": "Naujinimo paketas netinkamas.",
   "pairing_not_found": "Nė vienas įrenginys nelaukia, kol bus perimtas šiuo PIN kodu. Patikrinkite ekrane rodomą PIN kodą; jis galioja tik ribotą laiką.",
+  "part_of_event": "Ši taisyklė priklauso laiko intervalui su keliais pakeitimais; keiskite ją ten.",
   "playlist_archived": "Grojaraštis archyvuotas. Pirmiausia jį atkurkite.",
   "playlist_in_use": "Grojaraštį vis dar naudoja tvarkaraščiai arba zonos. Pirmiausia pašalinkite jį iš ten.",
   "presentation_archived": "Pateiktis archyvuota. Pirmiausia ją atkurkite.",

@@ -340,6 +340,34 @@ export interface Rule {
   /** Images swapped into the placeholders of the zone's presentations. */
   images?: ImageOverride[];
   enabled: boolean;
+  /** The event the rule belongs to (absent = a standalone rule) and the number of its change. */
+  eventId?: string;
+  eventPart?: number;
+}
+
+/**
+ * One time window with several changes: every change sets things for some zones (or all
+ * zones). The server stores each change as rules that share the window, name and switch.
+ */
+export interface Event {
+  id: string;
+  revision: number;
+  name: string;
+  window: Window;
+  enabled: boolean;
+  changes: EventChange[];
+}
+
+/** What an event changes in some zones (the same things a rule changes). */
+export interface EventChange {
+  zoneIds: string[];
+  allZones?: boolean;
+  playlistId?: string;
+  /** Playlists of single display groups (a change of one zone only). */
+  groupPlaylists?: GroupPlaylist[];
+  prices: PriceOverride[];
+  ticker?: RuleTicker;
+  images?: ImageOverride[];
 }
 
 /** Another image for every image placeholder named `slot` while the rule is active. */

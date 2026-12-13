@@ -124,6 +124,7 @@
   "package_checksum_mismatch": "Ladattu tiedosto on vioittunut (tarkistussumma ei täsmää). Lataa se uudelleen.",
   "package_invalid": "Päivityspaketti on virheellinen.",
   "pairing_not_found": "Mikään laite ei odota käyttöönottoa tällä PIN-koodilla. Tarkista näytöllä näkyvä PIN-koodi; se on voimassa vain rajoitetun ajan.",
+  "part_of_event": "Tämä sääntö kuuluu aikaikkunaan, jossa on useita muutoksia; muuta sitä siellä.",
   "playlist_archived": "Soittolista on arkistoitu. Palauta se ensin.",
   "playlist_in_use": "Soittolistaa käytetään yhä aikatauluissa tai vyöhykkeillä. Poista se ensin niistä.",
   "presentation_archived": "Esitys on arkistoitu. Palauta se ensin.",

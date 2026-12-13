@@ -66,8 +66,6 @@ var dynamicFamilies = map[string]family{
 	"admin.role.*.hint":             {from: []string{tsContracts + "#Role"}},
 	"admin.scale.*":                 {from: []string{tsContracts + "#ScaleMode"}},
 	"admin.schedules.midnight.*":    {from: []string{"web/apps/admin/src/features/schedules/windows.ts#MidnightInfo"}},
-	"admin.schedules.scope.*":       {values: []string{"zone", "global", "default"}, note: "Rule['scope'], contracts.Scope*"},
-	"admin.schedules.scopeHint.*":   {values: []string{"zone", "global", "default"}, note: "Rule['scope'], contracts.Scope*"},
 	"admin.schedules.ticker.mode.*": {values: []string{"keep", "show", "hide"}, note: "TickerMode in RuleDialog"},
 	"control.status.*":              {from: []string{tsContracts + "#ProductStatus"}},
 	"devices.action.*": {values: []string{"sync_now", "reload_player", "restart_client", "reboot_device", "clean_cache", "screenshot", "plasma_regeneration"},
@@ -177,6 +175,8 @@ var unresolved = map[string]string{
 	"rollout.go: firstNonEmpty()": "agent-reported update error codes, see extraErrorCodes",
 	"errors.go: ae.Code":          "updates encodeErr stores the code of an httpx.Error (collected at its source)",
 	"httpx.go: fe.Code":           "WriteError forwards contracts.FieldError codes (collected at their source)",
+	"schedule.go: fe.Code":        "Event.Validate prefixes the field of a rule's FieldError (codes collected at their source)",
+	"events.go: fe.Code":          "changeErr prefixes the field of a rule's FieldError (codes collected at their source)",
 }
 
 // Codes, reasons and fields that only the device channel (port 7443, used by agents)

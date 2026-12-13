@@ -124,6 +124,7 @@
   "package_checksum_mismatch": "Preuzeta datoteka je oštećena (kontrolni zbroj ne odgovara). Ponovno je preuzmite.",
   "package_invalid": "Paket ažuriranja nije valjan.",
   "pairing_not_found": "Nijedan uređaj ne čeka preuzimanje s ovim PIN-om. Provjerite PIN prikazan na zaslonu; vrijedi samo ograničeno vrijeme.",
+  "part_of_event": "Ovo pravilo pripada vremenskom prozoru s više promjena; promijenite ga ondje.",
   "playlist_archived": "Popis za reprodukciju je arhiviran. Najprije ga vratite.",
   "playlist_in_use": "Popis za reprodukciju još koriste vremenski rasporedi ili zone. Najprije ga ondje uklonite.",
   "presentation_archived": "Prezentacija je arhivirana. Najprije je vratite.",

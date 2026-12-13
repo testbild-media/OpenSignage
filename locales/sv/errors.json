@@ -124,6 +124,7 @@
   "package_checksum_mismatch": "En nedladdad fil är skadad (kontrollsumman stämmer inte). Ladda ner den igen.",
   "package_invalid": "Uppdateringspaketet är ogiltigt.",
   "pairing_not_found": "Ingen enhet väntar på att tas över med den här PIN. Kontrollera den PIN som visas på skärmen; den gäller bara en begränsad tid.",
+  "part_of_event": "Den här regeln hör till ett tidsfönster med flera ändringar; ändra den där.",
   "playlist_archived": "Spellistan är arkiverad. Återställ den först.",
   "playlist_in_use": "Spellistan används fortfarande av tidsscheman eller zoner. Ta bort den där först.",
   "presentation_archived": "Presentationen är arkiverad. Återställ den först.",

@@ -304,7 +304,7 @@ func dropRuleImages(rules []contracts.Rule, shipped map[string]bool) {
 func (b *Builder) loadRules(ctx context.Context, q querier, zoneID string) ([]contracts.Rule, error) {
 	rows, err := q.QueryContext(ctx, `SELECT id, name, scope, COALESCE(zone_id, ''), days, start_time, end_time,
 			COALESCE(date_from, ''), COALESCE(date_until, ''), COALESCE(playlist_id, ''), revision, ticker_text,
-			COALESCE(ticker_template_id, ''), ticker_hide
+			COALESCE(ticker_template_id, ''), ticker_hide, COALESCE(event_id, ''), event_part
 		FROM schedule_rules
 		WHERE enabled = 1 AND (scope = 'global' OR (scope IN ('zone', 'default') AND zone_id = ?))
 		ORDER BY id`, zoneID)
@@ -319,7 +319,7 @@ func (b *Builder) loadRules(ctx context.Context, q querier, zoneID string) ([]co
 		var tickerTemplate, from, until string
 		var tickerHide int
 		if err := rows.Scan(&r.ID, &r.Name, &r.Scope, &r.ZoneID, &days, &start, &end, &from, &until, &r.PlaylistID, &r.Revision,
-			&tickerText, &tickerTemplate, &tickerHide); err != nil {
+			&tickerText, &tickerTemplate, &tickerHide, &r.EventID, &r.EventPart); err != nil {
 			rows.Close()
 			return nil, err
 		}

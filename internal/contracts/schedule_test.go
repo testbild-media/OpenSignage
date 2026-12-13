@@ -1,6 +1,7 @@
 package contracts
 
 import (
+	"errors"
 	"strings"
 	"testing"
 )
@@ -63,5 +64,44 @@ func TestRuleValidatePricesAndName(t *testing.T) {
 	r.Name = strings.Repeat("ä", MaxRuleNameRunes) // runes, not bytes
 	if err := r.Validate(); err != nil {
 		t.Errorf("200 runes are allowed: %v", err)
+	}
+}
+
+// An event is stored as one rule per zone of every change (or one global rule).
+func TestEventRules(t *testing.T) {
+	ev := Event{ID: "ev", Name: "Party", Enabled: true, Window: Window{Days: []int{5}, Start: "20:00", End: "23:00"}, Changes: []EventChange{
+		{ZoneIDs: []string{"a", "b"}, PlaylistID: "pl-a", Prices: []PriceOverride{}},
+		{ZoneIDs: []string{"c"}, PlaylistID: "pl-b", Prices: []PriceOverride{}, Ticker: &RuleTicker{Text: "Hi"},
+			GroupPlaylists: []GroupPlaylist{{GroupID: NoGroupID, PlaylistID: "pl-c"}}},
+		{AllZones: true, Prices: []PriceOverride{}, Ticker: &RuleTicker{Hide: true}},
+	}}
+	if err := ev.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	rs := ev.Rules()
+	if len(rs) != 4 || rs[0].ZoneID != "a" || rs[1].ZoneID != "b" || rs[2].EventPart != 1 || rs[3].Scope != ScopeGlobal || rs[3].EventPart != 2 {
+		t.Fatalf("rules: %+v", rs)
+	}
+	if rs[0].EventID != "ev" || rs[0].Name != "Party" || rs[0].Window.Start != "20:00" || len(rs[2].GroupPlaylists) != 1 || rs[2].Ticker.Text != "Hi" {
+		t.Fatalf("content: %+v", rs)
+	}
+	rs[0].Window.Days[0] = 1
+	if ev.Window.Days[0] != 5 || rs[1].Window.Days[0] != 5 {
+		t.Fatal("rules share the window")
+	}
+	for _, c := range []struct {
+		ch    EventChange
+		field string
+	}{
+		{EventChange{PlaylistID: "x"}, "changes[0].zoneIds"},
+		{EventChange{AllZones: true, ZoneIDs: []string{"a"}, PlaylistID: "x"}, "changes[0].zoneIds"},
+		{EventChange{ZoneIDs: []string{"a", "a"}, PlaylistID: "x"}, "changes[0].zoneIds"},
+		{EventChange{ZoneIDs: []string{"a"}}, "changes[0].playlistId"},
+	} {
+		bad := Event{Name: "x", Window: ev.Window, Changes: []EventChange{c.ch}}
+		var fe *FieldError
+		if err := bad.Validate(); !errors.As(err, &fe) || fe.Field != c.field {
+			t.Errorf("%+v: %v", c.ch, err)
+		}
 	}
 }

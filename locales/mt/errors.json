@@ -124,6 +124,7 @@
   "package_checksum_mismatch": "Fajl imniżżel għandu l-ħsara (iċ-checksum ma taqbilx). Erġa’ niżżlu.",
   "package_invalid": "Il-pakkett tal-aġġornament mhuwiex validu.",
   "pairing_not_found": "L-ebda apparat ma qed jistenna li jittieħed f’idejk b’dan il-PIN. Iċċekkja l-PIN li jidher fuq l-iskrin; huwa validu biss għal żmien limitat.",
+  "part_of_event": "Din ir-regola tagħmel parti minn intervall tal-ħin b’diversi bidliet; ibdilha hemmhekk.",
   "playlist_archived": "Il-playlist hija arkivjata. L-ewwel irrestawraha.",
   "playlist_in_use": "Il-playlist għadha tintuża minn skedi tal-ħin jew żoni. L-ewwel neħħiha minn hemm.",
   "presentation_archived": "Il-preżentazzjoni hija arkivjata. L-ewwel irrestawraha.",

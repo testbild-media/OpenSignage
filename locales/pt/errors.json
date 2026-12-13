@@ -124,6 +124,7 @@
   "package_checksum_mismatch": "Um ficheiro transferido está danificado (a soma de verificação não corresponde). Transfira-o novamente.",
   "package_invalid": "O pacote de atualização não é válido.",
   "pairing_not_found": "Nenhum dispositivo está a aguardar adoção com este PIN. Verifique o PIN apresentado no ecrã; só é válido durante um tempo limitado.",
+  "part_of_event": "Esta regra pertence a uma janela horária com várias alterações; altere-a lá.",
   "playlist_archived": "A lista de reprodução está arquivada. Restaure-a primeiro.",
   "playlist_in_use": "A lista de reprodução ainda é utilizada por programações horárias ou zonas. Remova-a primeiro desses locais.",
   "presentation_archived": "A apresentação está arquivada. Restaure-a primeiro.",

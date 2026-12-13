@@ -124,6 +124,7 @@
   "package_checksum_mismatch": "Eine geladene Datei ist beschädigt (Prüfsumme stimmt nicht). Bitte erneut laden.",
   "package_invalid": "Das Update-Paket ist ungültig.",
   "pairing_not_found": "Kein Gerät wartet mit dieser PIN auf die Übernahme. Die PIN auf dem Bildschirm prüfen; sie ist nur begrenzt gültig.",
+  "part_of_event": "Diese Regel gehört zu einem Zeitfenster mit mehreren Änderungen; bitte dort ändern.",
   "playlist_archived": "Die Playlist ist archiviert. Zuerst wiederherstellen.",
   "playlist_in_use": "Die Playlist wird noch in Zeitplänen oder Zonen verwendet. Zuerst dort entfernen.",
   "presentation_archived": "Die Präsentation ist archiviert. Zuerst wiederherstellen.",

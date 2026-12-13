@@ -124,6 +124,7 @@
   "package_checksum_mismatch": "Tá comhad íoslódáilte truaillithe (níl an tsuim sheiceála ag teacht leis). Íoslódáil arís é.",
   "package_invalid": "Tá an pacáiste nuashonraithe neamhbhailí.",
   "pairing_not_found": "Níl aon ghléas ag fanacht go nglacfar seilbh air leis an UAP seo. Seiceáil an UAP a thaispeántar ar an scáileán; níl sé bailí ach ar feadh tréimhse teoranta.",
+  "part_of_event": "Baineann an riail seo le fuinneog ama a bhfuil roinnt athruithe inti; athraigh ansin í.",
   "playlist_archived": "Tá an seinmliosta cartlannaithe. Athchóirigh é ar dtús.",
   "playlist_in_use": "Úsáideann sceidil ama nó criosanna an seinmliosta fós. Bain as sin é ar dtús.",
   "presentation_archived": "Tá an cur i láthair cartlannaithe. Athchóirigh é ar dtús.",

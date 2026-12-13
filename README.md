@@ -72,13 +72,14 @@ Everything is open source (AGPL-3.0) and available in the 24 official EU languag
 
 ### Let the clock do the work
 
-<img src="docs/images/schedules.png" alt="Time schedules: global rules, zone rules, a weekly view and what is running now" width="900">
+<img src="docs/images/schedules.png" alt="Time schedules: what runs now in every zone, all time windows sorted by time with day and zone filters, the default of every zone" width="900">
 
-- **Time schedules** switch playlists, **prices** (happy hour) and **tickers** by weekday and
-  time – per zone or for all zones, windows across midnight included.
-- A rule changes only what it sets, so the happy hour prices and the live-music ticker can
-  overlap.
-- "Running now" shows for every zone and group what is playing and why.
+- **Time schedules** switch playlists, **prices** (happy hour), **tickers** and images by
+  weekday and time – windows across midnight included. One time window can change several
+  zones at once, each with its own playlist or ticker, and the table filters by day and zone.
+- A time window changes only what it sets, so the happy hour prices and the live-music
+  ticker can overlap.
+- "Now in the zones" shows for every zone and group what is playing and why.
 - Every player evaluates the schedule itself: switches happen on time even when the server
   is offline.
 

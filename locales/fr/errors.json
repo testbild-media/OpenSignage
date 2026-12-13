@@ -124,6 +124,7 @@
   "package_checksum_mismatch": "Un fichier téléchargé est endommagé (somme de contrôle incorrecte). Téléchargez-le à nouveau.",
   "package_invalid": "Le paquet de mise à jour n’est pas valide.",
   "pairing_not_found": "Aucun appareil n’attend d’être adopté avec ce code PIN. Vérifiez le code PIN affiché sur l’écran ; il n’est valable que pendant une durée limitée.",
+  "part_of_event": "Cette règle fait partie d’une plage horaire à plusieurs modifications ; modifiez-la là.",
   "playlist_archived": "La liste de lecture est archivée. Restaurez-la d’abord.",
   "playlist_in_use": "La liste de lecture est encore utilisée par des planifications horaires ou des zones. Retirez-la d’abord à ces endroits.",
   "presentation_archived": "La présentation est archivée. Restaurez-la d’abord.",

@@ -124,6 +124,7 @@
   "package_checksum_mismatch": "Un archivo descargado está dañado (la suma de comprobación no coincide). Descárguelo de nuevo.",
   "package_invalid": "El paquete de actualización no es válido.",
   "pairing_not_found": "Ningún dispositivo está esperando a ser adoptado con este PIN. Compruebe el PIN que se muestra en la pantalla; solo es válido durante un tiempo limitado.",
+  "part_of_event": "Esta regla pertenece a una franja horaria con varios cambios; modifíquela allí.",
   "playlist_archived": "La lista de reproducción está archivada. Restáurela primero.",
   "playlist_in_use": "La lista de reproducción todavía se usa en programaciones horarias o zonas. Quítela de allí primero.",
   "presentation_archived": "La presentación está archivada. Restáurela primero.",

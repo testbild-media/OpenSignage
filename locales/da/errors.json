@@ -124,6 +124,7 @@
   "package_checksum_mismatch": "En downloadet fil er beskadiget (kontrolsummen stemmer ikke). Download den igen.",
   "package_invalid": "Opdateringspakken er ugyldig.",
   "pairing_not_found": "Ingen enhed venter på at blive overtaget med denne PIN. Kontrollér den PIN, der vises på skærmen; den er kun gyldig i begrænset tid.",
+  "part_of_event": "Denne regel hører til et tidsvindue med flere ændringer; ret den der.",
   "playlist_archived": "Afspilningslisten er arkiveret. Gendan den først.",
   "playlist_in_use": "Afspilningslisten bruges stadig i tidsplaner eller zoner. Fjern den der først.",
   "presentation_archived": "Præsentationen er arkiveret. Gendan den først.",

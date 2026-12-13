@@ -1,6 +1,7 @@
 package contracts
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -122,6 +123,10 @@ type Rule struct {
 	// Images swapped in the placeholders of the zone's presentations.
 	Images  []ImageOverride `json:"images,omitempty"`
 	Enabled bool            `json:"enabled"`
+	// EventID and EventPart: the event the rule belongs to and the number of its change
+	// ("" = a standalone rule). Rules of an event are written through the event only.
+	EventID   string `json:"eventId,omitempty"`
+	EventPart int    `json:"eventPart,omitempty"`
 }
 
 // validate checks a window; field errors are reported under path (e.g. "window" or
@@ -312,3 +317,119 @@ type FieldError struct {
 func (e *FieldError) Error() string { return e.Field + ": " + e.Code }
 
 func fieldErr(field, code string) error { return &FieldError{Field: field, Code: code} }
+
+// MaxEventChanges bounds the changes of one event.
+const MaxEventChanges = 50
+
+// Event is one time window with several changes (ARCHITECTURE §5.4): every change sets
+// things for some zones (or for all zones). The server stores each change as rules that
+// share the event's window, name and switch (Rule.EventID, Rule.EventPart); screens see
+// ordinary rules.
+type Event struct {
+	ID       string        `json:"id"`
+	Revision int64         `json:"revision"`
+	Name     string        `json:"name"`
+	Window   Window        `json:"window"`
+	Enabled  bool          `json:"enabled"`
+	Changes  []EventChange `json:"changes"`
+}
+
+// EventChange is what an event changes in some zones: the same as a rule changes.
+type EventChange struct {
+	// ZoneIDs are the zones it changes; AllZones changes every zone (a global rule).
+	ZoneIDs  []string `json:"zoneIds"`
+	AllZones bool     `json:"allZones,omitempty"`
+	// PlaylistID is the playlist of all screens of the zones.
+	PlaylistID string `json:"playlistId,omitempty"`
+	// GroupPlaylists: playlists of single display groups (a change of one zone only).
+	GroupPlaylists []GroupPlaylist `json:"groupPlaylists,omitempty"`
+	Prices         []PriceOverride `json:"prices"`
+	Ticker         *RuleTicker     `json:"ticker,omitempty"`
+	Images         []ImageOverride `json:"images,omitempty"`
+}
+
+// Rules are the rules an event is stored as (ids empty): one per zone of every change, or
+// one global rule for a change of all zones. Validate the event first.
+func (e *Event) Rules() []Rule {
+	var out []Rule
+	for i, ch := range e.Changes {
+		base := Rule{Name: e.Name, Scope: ScopeZone, Window: copyWindow(e.Window), PlaylistID: ch.PlaylistID,
+			Prices: append([]PriceOverride{}, ch.Prices...), Images: append([]ImageOverride(nil), ch.Images...),
+			Enabled: e.Enabled, EventID: e.ID, EventPart: i}
+		if ch.Ticker != nil {
+			t := *ch.Ticker
+			base.Ticker = &t
+		}
+		if ch.AllZones {
+			base.Scope = ScopeGlobal
+			out = append(out, base)
+			continue
+		}
+		for _, z := range ch.ZoneIDs {
+			r := base
+			r.ZoneID = z
+			r.Window = copyWindow(e.Window)
+			r.Prices = append([]PriceOverride{}, ch.Prices...)
+			r.Images = append([]ImageOverride(nil), ch.Images...)
+			if len(ch.ZoneIDs) == 1 {
+				r.GroupPlaylists = append([]GroupPlaylist(nil), ch.GroupPlaylists...)
+			}
+			out = append(out, r)
+		}
+	}
+	return out
+}
+
+// Validate checks an event: name, window, changes and what every change sets (the rules it
+// is stored as). Field errors name the change, e.g. "changes[1].zoneIds".
+func (e *Event) Validate() error {
+	if strings.TrimSpace(e.Name) == "" {
+		return fieldErr("name", "required")
+	}
+	if utf8.RuneCountInString(e.Name) > MaxRuleNameRunes {
+		return fieldErr("name", "too_long")
+	}
+	if err := e.Window.validate("window"); err != nil {
+		return err
+	}
+	if len(e.Changes) == 0 {
+		return fieldErr("changes", "required")
+	}
+	if len(e.Changes) > MaxEventChanges {
+		return fieldErr("changes", "too_many")
+	}
+	for i, ch := range e.Changes {
+		path := fmt.Sprintf("changes[%d]", i)
+		switch {
+		case ch.AllZones && len(ch.ZoneIDs) > 0:
+			return fieldErr(path+".zoneIds", "must_be_empty")
+		case !ch.AllZones && len(ch.ZoneIDs) == 0:
+			return fieldErr(path+".zoneIds", "required")
+		case len(ch.GroupPlaylists) > 0 && len(ch.ZoneIDs) != 1:
+			return fieldErr(path+".groupPlaylists", "must_be_empty") // groups belong to one zone
+		}
+		seen := map[string]bool{}
+		for _, z := range ch.ZoneIDs {
+			if z == "" || seen[z] {
+				return fieldErr(path+".zoneIds", "invalid")
+			}
+			seen[z] = true
+		}
+	}
+	for _, r := range e.Rules() {
+		if err := r.Validate(); err != nil {
+			var fe *FieldError
+			if errors.As(err, &fe) {
+				return fieldErr(fmt.Sprintf("changes[%d].%s", r.EventPart, fe.Field), fe.Code)
+			}
+			return err
+		}
+	}
+	return nil
+}
+
+func copyWindow(w Window) *Window {
+	c := w
+	c.Days = append([]int(nil), w.Days...)
+	return &c
+}

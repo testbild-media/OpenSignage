@@ -109,45 +109,57 @@ When every entry has a window and none applies, the screen stays black.
 
 ## Time schedules
 
-A zone has one **default rule** (always active) and any number of rules with a **time
-window** (weekdays, start and end; a window may cross midnight). **Global** rules apply to
-all zones. A rule changes only what it sets:
+The page lists every **time window** in one table, sorted by its start time, with what it
+changes in which zones. Filter it by day (*All*, *Today*, a weekday or a date) and by zone;
+dated windows that are over are hidden unless *Show expired* is ticked. A window that applies
+now is marked *running now*. Above the table, *Now in the zones* shows what every zone plays
+and why; below it, the **default** of every zone: it runs whenever none of the zone's time
+windows sets the playlist (without one the screens stay empty then).
 
-- the playlist of all screens of the zone, or of single display groups (or of the screens
-  without group);
+A **time window** has a name, weekdays, start and end (it may cross midnight) and one or more
+**changes**. Every change applies to the zones you pick – or to *All zones*, also zones added
+later – and changes only what it sets:
+
+- the playlist of all screens of its zones, or – in a change of one zone – of single display
+  groups (or of the screens without group);
 - prices of single products or of whole categories – "all long drinks 5 €": the price applies
   to every product of the category and its subcategories, also to products added later; a
-  price for a subcategory or a single product in the same rule comes first;
+  price for a subcategory or a single product in the same change comes first;
 - a **ticker** – show one (text and ticker template) or hide it;
 - **images** – another image in every image placeholder of that name (below).
+
+So one time window can do several things at once: e.g. *Party*, Friday and Saturday
+20:00–02:00 – change 1: zones 1–3 get playlist A; change 2: zone 4 gets playlist B with a
+ticker. The table shows it as one entry. The copy icon of a change in the editor copies it
+for other zones. Time windows from before 1.6 appear as entries with one change; saving one
+in the editor turns it into such an entry, so more zones can be added.
 
 A time window runs **every week** or only **between two dates** (*Period*) – e.g. a happy hour
 on one Saturday in two weeks: weekday Saturday, *From* and *Until* that date. One date may
 stay open (from a day on, or up to a day). A window counts on the days of the period on which
-it starts, in the time zone of the server. The rules table shows the period, *planned* or
-*expired*, and a link to the preview of the zone at the next time of the rule, so a happy hour
-can be checked today. The week view above the table goes forward and back by week (arrows)
-and shows a dated rule only in its weeks.
+it starts, in the time zone of the server. The table shows the period, *planned* or
+*expired*, and a link to the preview of the zone at the next time of the window, so a happy
+hour can be checked today.
 
 **Swap an image by time:** in the presentation editor, give an image a name under
 *Placeholder* (e.g. "Special"); the name list offers the names already in use. In a rule,
-*Images* → *Swap an image*: choose the placeholder and the image to show while the rule is
-active – e.g. one rule per hour, each with its special on the drinks menu. Every placeholder
-of that name in the presentations of the zone shows the image; outside the rules the image
-of the presentation itself appears. The editor always shows the presentation's own image,
-the zone preview and the screens the swapped one. The media library lists the rule as a user
-of the image.
+*Images* → *Swap an image*: choose the placeholder and the image to show while the time
+window is active – e.g. one window per hour, each with its special on the drinks menu. Every
+placeholder of that name in the presentations of the zone shows the image; outside the
+windows the image of the presentation itself appears. The editor always shows the
+presentation's own image, the zone preview and the screens the swapped one. The media library
+lists the time window as a user of the image.
 
-*Duplicate* (copy icon in the rules table) opens a new rule with everything of the original
-and its time window right after the original's – one rule per hour needs only a new image or
+*Duplicate* (copy icon in the table) opens a new time window with everything of the original
+and its time right after the original's – one window per hour needs only a new image or
 playlist.
 
-For each of these things the first active rule wins in this order: zone window → global
-window → default rule. Rules may overlap as long as they do not change the same thing. A
-zone that is **CLOSED** shows its CLOSED playlist (a display group may have its own).
-**Now** shows for each zone and display group what is playing and why.
+For each of these things the first active one wins in this order: a time window that changes
+the zone itself → a time window for all zones → the default of the zone. Time windows may
+overlap as long as they do not change the same thing in a zone. A zone that is **CLOSED**
+shows its CLOSED playlist (a display group may have its own).
 
-**Preview** (Zones → eye icon, or *Preview* in the *Running now* box) shows every screen of a
+**Preview** (Zones → eye icon, or *Preview* under *Now in the zones*) shows every screen of a
 zone as its player shows it – content, prices of the time schedules, ticker and what is sold
 out in the zone – also when no device is online. Choose *Now* or a moment, e.g. Monday 18:00,
 to check a happy hour before it starts; from there the clock runs on and time windows switch
@@ -267,8 +279,9 @@ screens. Per user:
 
 - **Zones**, each with *View* or *Edit*. *View* shows the zone, its devices (status,
   screenshot), schedule and the presentations and playlists that run there. *Edit* also
-  changes the zone and default rules of the zone, its closed playlist and ticker template,
-  operates it live (sold out, open/closed) and changes its content.
+  changes the time windows and the default of the zone (a time window only when the user may
+  edit every zone it changes), its closed playlist and ticker template, operates it live
+  (sold out, open/closed) and changes its content.
 - **Content of a zone** is what runs there: the playlists of its rules, display groups and
   closed playlist, and the presentations in them. A presentation or playlist can be changed
   when it runs only in zones the user may edit (or when the user created it and it runs
@@ -281,7 +294,7 @@ screens. Per user:
 - **Products**: *View* or *Edit* (products, categories and base prices apply to every zone).
 - **Control devices** of the own zones: restart, reload, screen off.
 
-Global rules, creating and deleting zones, display groups, ticker and presentation templates,
+Time windows for all zones, creating and deleting zones, display groups, ticker and presentation templates,
 pairing and device settings stay with administrators and operators of all zones. The server
 checks every request; what a user may not do is also hidden in the web interface.
 

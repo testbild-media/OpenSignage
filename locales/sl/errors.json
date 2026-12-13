@@ -124,6 +124,7 @@
   "package_checksum_mismatch": "Prenesena datoteka je poškodovana (kontrolna vsota se ne ujema). Znova jo prenesite.",
   "package_invalid": "Paket posodobitve ni veljaven.",
   "pairing_not_found": "Nobena naprava ne čaka na prevzem s to kodo PIN. Preverite kodo PIN, prikazano na zaslonu; veljavna je le omejen čas.",
+  "part_of_event": "To pravilo spada k časovnemu oknu z več spremembami; spremenite ga tam.",
   "playlist_archived": "Seznam predvajanja je arhiviran. Najprej ga obnovite.",
   "playlist_in_use": "Seznam predvajanja še uporabljajo časovni razporedi ali cone. Najprej ga tam odstranite.",
   "presentation_archived": "Predstavitev je arhivirana. Najprej jo obnovite.",
