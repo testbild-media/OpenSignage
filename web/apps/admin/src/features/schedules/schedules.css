@@ -320,15 +320,20 @@
   margin: 0;
   min-width: 180px;
 }
-.schedule-date,
-.schedule-expired {
+.schedule-date {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   font-size: 13px;
+}
+.schedule-date > span:first-child {
+  margin-right: 4px;
 }
 .schedule-date .input {
   width: auto;
+}
+.schedule-date .input.active {
+  border-color: var(--os-primary);
 }
 
 /* The table: one line per change (its zones, then what it sets). */

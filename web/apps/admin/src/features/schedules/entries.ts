@@ -16,14 +16,19 @@ export interface EntriesResponse {
   defaults: Rule[];
 }
 
-/** Day filter: every day, a weekday (1 = Monday) or a date (YYYY-MM-DD; "today" is a date). */
-export type DayFilter = { kind: 'all' } | { kind: 'weekday'; day: number } | { kind: 'date'; date: string };
+/**
+ * Day filter: everything (expired periods included), what still runs from a date on, a weekday
+ * (1 = Monday) or one date (YYYY-MM-DD; "today" is a date).
+ */
+export type DayFilter = { kind: 'all' } | { kind: 'from'; date: string } | { kind: 'weekday'; day: number } | { kind: 'date'; date: string };
 
 /** Whether the entry's window starts on the filtered day (on a date: inside its period too). */
 export function matchesDay(e: ScheduleEntry, f: DayFilter): boolean {
   switch (f.kind) {
     case 'all':
       return true;
+    case 'from':
+      return !isExpired(e, f.date);
     case 'weekday':
       return e.window.days.includes(f.day);
     case 'date':
@@ -56,10 +61,11 @@ function previousDate(date: string): string {
   return new Date(Date.parse(`${date}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
 }
 
-/** Entries for the filters, sorted by start time, then end, then name. */
-export function filterEntries(entries: ScheduleEntry[], f: { day: DayFilter; zoneId: string; showExpired: boolean; today: string }): ScheduleEntry[] {
+/** Entries for the filters, sorted by start time, then end, then name. A weekday shows no
+ *  expired periods; "all" shows them too (e.g. to duplicate an old event). */
+export function filterEntries(entries: ScheduleEntry[], f: { day: DayFilter; zoneId: string; today: string }): ScheduleEntry[] {
   return entries
-    .filter((e) => matchesDay(e, f.day) && matchesZone(e, f.zoneId) && (f.showExpired || f.day.kind === 'date' || !isExpired(e, f.today)))
+    .filter((e) => matchesDay(e, f.day) && matchesZone(e, f.zoneId) && (f.day.kind !== 'weekday' || !isExpired(e, f.today)))
     .sort((a, b) => a.window.start.localeCompare(b.window.start) || a.window.end.localeCompare(b.window.end) || a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
 }
 

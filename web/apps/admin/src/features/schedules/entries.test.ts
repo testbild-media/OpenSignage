@@ -30,13 +30,15 @@ describe('schedule entries', () => {
     expect(matchesZone(brunch, '')).toBe(true);
   });
 
-  it('sorts by start time and hides expired periods unless asked', () => {
+  it('sorts by start time; from today on hides expired periods, all shows them', () => {
     const all = [party, xmas, brunch];
-    expect(filterEntries(all, { day: { kind: 'all' }, zoneId: '', showExpired: false, today: '2026-12-13' }).map((e) => e.id)).toEqual(['brunch', 'xmas', 'party']);
+    expect(filterEntries(all, { day: { kind: 'from', date: '2026-12-13' }, zoneId: '', today: '2026-12-13' }).map((e) => e.id)).toEqual(['brunch', 'xmas', 'party']);
     expect(isExpired(xmas, '2026-12-25')).toBe(true);
-    expect(filterEntries(all, { day: { kind: 'all' }, zoneId: '', showExpired: false, today: '2026-12-25' }).map((e) => e.id)).toEqual(['brunch', 'party']);
-    expect(filterEntries(all, { day: { kind: 'all' }, zoneId: '', showExpired: true, today: '2026-12-25' })).toHaveLength(3);
-    expect(filterEntries(all, { day: { kind: 'weekday', day: 6 }, zoneId: 'terrace', showExpired: false, today: '2026-12-13' }).map((e) => e.id)).toEqual(['party']);
+    expect(filterEntries(all, { day: { kind: 'from', date: '2026-12-25' }, zoneId: '', today: '2026-12-25' }).map((e) => e.id)).toEqual(['brunch', 'party']);
+    expect(filterEntries(all, { day: { kind: 'all' }, zoneId: '', today: '2026-12-25' })).toHaveLength(3);
+    expect(filterEntries(all, { day: { kind: 'weekday', day: 4 }, zoneId: '', today: '2026-12-25' })).toHaveLength(0); // xmas is over
+    expect(filterEntries(all, { day: { kind: 'weekday', day: 6 }, zoneId: 'terrace', today: '2026-12-13' }).map((e) => e.id)).toEqual(['party']);
+    expect(filterEntries(all, { day: { kind: 'date', date: '2026-12-24' }, zoneId: '', today: '2026-12-13' }).map((e) => e.id)).toEqual(['xmas']);
   });
 
   it('knows what runs now, across midnight and in the period', () => {

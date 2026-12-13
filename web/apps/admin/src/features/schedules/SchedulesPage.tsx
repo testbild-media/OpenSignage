@@ -3,7 +3,7 @@
 // every zone. A time window can change several zones at once (an event of several changes).
 import { useCallback, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router';
-import { Copy, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Copy, Pencil, Plus, Trash2 } from 'lucide-react';
 import { NO_GROUP_ID, type EventChange, type Rule } from '@opensignage/contracts';
 import { getLanguage } from '@opensignage/i18n';
 import { del, errorText, patch } from '../../lib/api';
@@ -22,7 +22,7 @@ import { NowPanel } from './NowPanel';
 import { RuleDialog } from './RuleDialog';
 import { filterEntries, previewZone, runningNow, type DayFilter, type EntriesResponse, type ScheduleEntry } from './entries';
 import { useNowIn } from './useNowIn';
-import { formatDate, formatDays, hasPeriod, midnightInfo, nextOccurrence, periodState, weekdayLabels } from './windows';
+import { addDays, formatDate, formatDays, hasPeriod, isDate, isoWeekdayOf, midnightInfo, nextOccurrence, periodState, weekdayLabels } from './windows';
 
 type Editing = { kind: 'entry'; entry: ScheduleEntry | null; copy?: ScheduleEntry; zoneId?: string } | { kind: 'default'; rule: Rule | null; zoneId: string } | null;
 
@@ -111,13 +111,19 @@ export function SchedulesPage() {
   const zones = useMemo(() => zonesQ.data?.zones ?? [], [zonesQ.data]);
   const editZones = zones.filter((z) => rights.canEditZone(z.id));
 
-  // Filters: a day (all, a weekday, a date – "today" is today's date) and a zone; a link
+  // Filters: from today on (the start), one date (today, or stepped day by day), everything
+  // (expired periods too, e.g. to duplicate an old event) or a weekday; and a zone – a link
   // from the zone list (/schedules#zone-<id>) selects the zone.
   const linkedZone = /^#zone-(.+)$/.exec(location.hash)?.[1];
   const [zoneFilter, setZoneFilter] = useState(linkedZone ? decodeURIComponent(linkedZone) : '');
-  const [day, setDay] = useState<DayFilter>({ kind: 'all' });
-  const [showExpired, setShowExpired] = useState(false);
-  const dayValue = day.kind === 'all' ? 'all' : day.kind === 'weekday' ? String(day.day) : day.date === now.date ? 'today' : '';
+  const [mode, setMode] = useState<'from' | 'date' | 'all' | number>('from');
+  const [date, setDate] = useState(now.date);
+  const day: DayFilter = mode === 'from' ? { kind: 'from', date: now.date } : mode === 'date' ? { kind: 'date', date } : mode === 'all' ? { kind: 'all' } : { kind: 'weekday', day: mode };
+  const dayValue = mode === 'from' ? 'from' : mode === 'all' ? 'all' : mode === 'date' ? (date === now.date ? 'today' : '') : String(mode);
+  const showDate = (d: string): void => {
+    setDate(isDate(d) ? d : now.date);
+    setMode('date');
+  };
 
   const [editing, setEditing] = useState<Editing>(null);
   const [toggling, setToggling] = useState<string | null>(null);
@@ -160,7 +166,7 @@ export function SchedulesPage() {
   };
   const dialogReady = !!zonesQ.data && !!productsQ.data && !!catsQ.data;
   const entries = useMemo(() => entriesQ.data?.entries ?? [], [entriesQ.data]);
-  const shown = filterEntries(entries, { day, zoneId: zoneFilter, showExpired, today: now.date });
+  const shown = filterEntries(entries, { day, zoneId: zoneFilter, today: now.date });
   const shownZones = zoneFilter ? zones.filter((z) => z.id === zoneFilter) : zones;
   const defaults = entriesQ.data?.defaults ?? [];
   const at = new Date(); // useNowIn re-renders the page every 30 s ("running now")
@@ -210,36 +216,41 @@ export function SchedulesPage() {
                 <Segmented
                   value={dayValue}
                   label={t('admin.schedules.filter.day')}
-                  onChange={(v) => setDay(v === 'all' ? { kind: 'all' } : v === 'today' ? { kind: 'date', date: now.date } : { kind: 'weekday', day: Number(v) })}
+                  onChange={(v) => {
+                    if (v === 'today') return showDate(now.date);
+                    setDate(now.date);
+                    setMode(v === 'from' || v === 'all' ? v : Number(v));
+                  }}
                   options={[
-                    { value: 'all', label: t('admin.schedules.filter.all') },
+                    { value: 'from', label: t('admin.schedules.filter.from') },
                     { value: 'today', label: t('admin.schedules.filter.today') },
+                    { value: 'all', label: t('admin.schedules.filter.all') },
                     ...[1, 2, 3, 4, 5, 6, 7].map((d) => ({ value: String(d), label: labels[d]!, title: longLabels[d] })),
                   ]}
                 />
-                <label className="schedule-date">
+                <div className="schedule-date">
                   <span>{t('admin.schedules.filter.date')}</span>
+                  <IconButton label={t('admin.schedules.filter.prevDay')} onClick={() => showDate(addDays(date, -1))}>
+                    <ChevronLeft size={16} />
+                  </IconButton>
                   <input
-                    className="input input-sm"
+                    className={`input input-sm ${mode === 'date' ? 'active' : ''}`}
                     type="date"
-                    value={day.kind === 'date' && dayValue !== 'today' ? day.date : ''}
-                    onChange={(e) => setDay(e.target.value ? { kind: 'date', date: e.target.value } : { kind: 'all' })}
+                    aria-label={t('admin.schedules.filter.date')}
+                    value={date}
+                    onChange={(e) => showDate(e.target.value)}
                   />
-                  {day.kind === 'date' && dayValue !== 'today' && (
-                    <IconButton label={t('admin.schedules.filter.clearDate')} onClick={() => setDay({ kind: 'all' })}>
-                      <X size={14} />
-                    </IconButton>
-                  )}
-                </label>
+                  <IconButton label={t('admin.schedules.filter.nextDay')} onClick={() => showDate(addDays(date, 1))}>
+                    <ChevronRight size={16} />
+                  </IconButton>
+                  <span className={mode === 'date' ? 'strong' : 'faint'}>{longLabels[isoWeekdayOf(date)]}</span>
+                </div>
                 <Select
                   label={t('admin.schedules.filter.zone')}
                   value={zoneFilter}
                   onChange={(e) => setZoneFilter(e.target.value)}
                   options={[{ value: '', label: t('admin.schedules.allZones') }, ...zones.map((z) => ({ value: z.id, label: z.name }))]}
                 />
-                <label className="schedule-expired">
-                  <input type="checkbox" checked={showExpired} onChange={(e) => setShowExpired(e.target.checked)} /> {t('admin.schedules.filter.expired')}
-                </label>
                 <span className="faint">{t('admin.schedules.timezoneNote', { tz })}</span>
               </div>
               {shown.length === 0 ? (

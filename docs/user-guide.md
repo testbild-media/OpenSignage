@@ -110,9 +110,12 @@ When every entry has a window and none applies, the screen stays black.
 ## Time schedules
 
 The page lists every **time window** in one table, sorted by its start time, with what it
-changes in which zones. Filter it by day (*All*, *Today*, a weekday or a date) and by zone;
-dated windows that are over are hidden unless *Show expired* is ticked. A window that applies
-now is marked *running now*. Above the table, *Now in the zones* shows what every zone plays
+changes in which zones. It starts with *From today*: every window that still runs from today
+on. *Today* shows the windows of today; the arrows next to the date go back and forward one
+day (or pick a date), and the weekday of the date stands next to it. A weekday shows its
+windows; *All* also shows the windows whose period is over – e.g. to duplicate an old event.
+The zone filter shows the windows that change one zone. A window that applies now is marked
+*running now*. Above the table, *Now in the zones* shows what every zone plays
 and why; below it, the **default** of every zone: it runs whenever none of the zone's time
 windows sets the playlist (without one the screens stay empty then).
 
