@@ -1113,3 +1113,264 @@ textarea.input {
   flex-wrap: wrap;
   gap: 4px;
 }
+
+/* Small screens ----------------------------------------------------------- */
+/* Phones and tablets in portrait (MOBILE_QUERY in lib/hooks.ts): a top bar with the menu,
+   the navigation as a drawer, narrower page margins, dialogs that fill the screen, one
+   column for forms; wide tables scroll sideways, tables marked .table-cards become one card
+   per row (cells with data-label show it above their value). The desktop stays as it is. */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--os-surface);
+  border-bottom: 1px solid var(--os-border);
+}
+.topbar-menu {
+  width: 40px;
+  height: 40px;
+}
+.topbar-logo {
+  height: 26px;
+  margin-right: auto;
+}
+.topbar-alert {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: var(--os-radius-s);
+  border: 1px solid var(--os-danger);
+  background: rgba(214, 69, 69, 0.15);
+  color: #ff8c8c;
+  font: inherit;
+  cursor: pointer;
+}
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(10, 8, 6, 0.6);
+}
+.mobile-only {
+  display: none;
+}
+@media (max-width: 900px) {
+  .mobile-only {
+    display: revert;
+  }
+  .desktop-only {
+    display: none !important;
+  }
+  .shell.mobile {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .shell.mobile .sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 90;
+    width: min(300px, 86vw);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition:
+      transform 0.18s ease,
+      visibility 0s linear 0.18s;
+  }
+  .shell.mobile.drawer-open .sidebar {
+    transform: none;
+    visibility: visible;
+    box-shadow: var(--os-shadow);
+    transition: transform 0.18s ease;
+  }
+  .shell.mobile .nav-link,
+  .shell.mobile .nav-child {
+    padding-top: 11px;
+    padding-bottom: 11px;
+  }
+  .page {
+    padding: 16px 14px 40px;
+  }
+  .page-header {
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .page-header > :first-child {
+    flex: 1 1 100%;
+  }
+  .page-header h1 {
+    font-size: 20px;
+  }
+  .card {
+    padding: 14px;
+  }
+  .form-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .kv,
+  .device-grid .kv {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px 0;
+  }
+  .kv dd {
+    margin-bottom: 8px;
+  }
+  .filters .field,
+  .schedule-filters .field {
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+  .rights-zone,
+  .st-bar-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .segmented {
+    flex-wrap: wrap;
+    flex-shrink: 1;
+    max-width: 100%;
+  }
+  .segmented button {
+    padding: 8px 12px;
+  }
+  /* Dialogs fill the screen; the footer with the buttons stays at the bottom. */
+  .dialog-backdrop {
+    padding: 0;
+    align-items: stretch;
+  }
+  .dialog,
+  .dialog-wide {
+    width: 100%;
+    max-height: none;
+    height: 100%;
+    height: 100dvh;
+    border-radius: 0;
+    border: 0;
+  }
+  .dialog-head {
+    padding: 12px 14px 6px;
+  }
+  .dialog-body {
+    flex: 1;
+    padding: 6px 14px 14px;
+  }
+  .dialog-foot {
+    padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+    flex-wrap: wrap;
+  }
+  /* Tables: sideways scrolling, or cards. */
+  .table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .table.table-cards {
+    display: block;
+    overflow: visible;
+    background: none;
+    border: 0;
+  }
+  .table-cards thead {
+    display: none;
+  }
+  .table-cards tbody,
+  .table-cards tr,
+  .table-cards td {
+    display: block;
+    width: 100%;
+  }
+  .table-cards tr {
+    position: relative;
+    margin-bottom: 10px;
+    padding: 10px 12px;
+    background: var(--os-surface);
+    border: 1px solid var(--os-border);
+    border-radius: var(--os-radius-m);
+  }
+  .table-cards td {
+    padding: 3px 0;
+    border: 0;
+  }
+  .table-cards tr:last-child td {
+    border: 0;
+  }
+  /* The column title on the left, the value on the right; .card-wide cells (wide controls)
+     keep the title above the value. */
+  .table-cards td[data-label] {
+    position: relative;
+    padding-left: min(38%, 140px);
+    min-height: 26px;
+  }
+  .table-cards td[data-label]::before {
+    content: attr(data-label);
+    position: absolute;
+    left: 0;
+    top: 5px;
+    width: calc(min(38%, 140px) - 10px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    color: var(--os-text-faint);
+  }
+  .table-cards td.card-wide[data-label] {
+    padding-left: 0;
+  }
+  .table-cards td.card-wide[data-label]::before {
+    position: static;
+    display: block;
+    width: auto;
+  }
+  .table-cards td:first-child,
+  .table-cards td.col-handle + td {
+    font-weight: 600;
+  }
+  .table-cards td.row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+    padding-top: 6px;
+  }
+  .table-cards td:empty {
+    display: none;
+  }
+  .table-cards td.num {
+    text-align: left;
+  }
+  /* Touch targets: icon buttons at least 40 px. */
+  .icon-btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+}
+
+/* Touch screens (no hover): actions that appear on hover are always shown. */
+@media (hover: none) {
+  .pres-actions {
+    display: flex;
+  }
+}
+.editor-gate {
+  overflow-y: auto;
+  height: 100%;
+}
+.editor-gate .card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+}
+.editor-gate h2 {
+  margin: 0;
+}
+@media (max-width: 900px) {
+  .pres-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+    gap: 12px;
+  }
+}

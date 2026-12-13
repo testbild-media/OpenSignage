@@ -28,8 +28,8 @@ OpenSignage does exactly that:
 - **One player per screen** – a Raspberry Pi 4 or a small x86 PC behind the screen. It finds
   the server by itself, keeps all content locally and keeps playing when the server or the
   internet is gone.
-- **Any browser** – the administration on a computer, the operator view on a tablet or
-  phone at the bar.
+- **Any browser** – the administration on a computer, tablet or phone (the presentation
+  editor wants a large screen), the operator view on a tablet or phone at the bar.
 
 **Local first, but not local only.** OpenSignage is built to run on site and completely
 offline. The server can just as well run on your own server in a data centre or a cloud VM:
@@ -165,6 +165,7 @@ Step by step, manual installation, certificates and hardware notes:
 | **Server** | Debian 12/13 or Raspberry Pi OS (64-bit); amd64 or arm64 |
 | **Players** | **Recommended:** small x86 PCs with Intel graphics (Debian), up to 4K. **Minimum:** Raspberry Pi 4 (Raspberry Pi OS 64-bit Lite) |
 | **Player network** | wired or Wi-Fi – the Wi-Fi of the Raspberry Pi 4, on x86 a USB Wi-Fi stick (tested: UGREEN CM493 with Realtek RTL8822BU on Debian 13) |
+| **Administration** | any current browser on computers, tablets and phones; the presentation editor on a computer or a tablet in landscape |
 | **Operator view** | any current browser on phones, tablets and computers |
 
 Raspberry Pi 3 and 2 are **not supported**: their hardware video decoder fails about every

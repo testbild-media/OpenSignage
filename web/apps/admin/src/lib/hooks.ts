@@ -110,3 +110,30 @@ export function useStoredState<T>(key: string, initial: T): [T, (v: T) => void] 
   );
   return [v, set];
 }
+
+/** Whether a CSS media query matches, updated when it changes (e.g. a rotated tablet). */
+export function useMediaQuery(query: string): boolean {
+  const [matches, setMatches] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.(query).matches);
+  useEffect(() => {
+    if (!window.matchMedia) return;
+    const mq = window.matchMedia(query);
+    const on = (): void => setMatches(mq.matches);
+    on();
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, [query]);
+  return matches;
+}
+
+/** Phones and tablets in portrait (the width of app.css "small screens"): the navigation
+ *  becomes a drawer, tables become cards, dialogs fill the screen. */
+export const MOBILE_QUERY = '(max-width: 900px)';
+
+export function useMobile(): boolean {
+  return useMediaQuery(MOBILE_QUERY);
+}
+
+/** A touch screen (phone, tablet): no hover, no double click, no drag and drop. */
+export function useTouch(): boolean {
+  return useMediaQuery('(pointer: coarse)');
+}

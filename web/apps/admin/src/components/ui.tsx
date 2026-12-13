@@ -11,7 +11,7 @@ import {
   useRef,
 } from 'react';
 import { Loader2, X } from 'lucide-react';
-import { useT } from '../lib/hooks';
+import { MOBILE_QUERY, useT } from '../lib/hooks';
 import { errorText } from '../lib/api';
 
 type Variant = 'primary' | 'secondary' | 'danger' | 'ghost';
@@ -227,8 +227,11 @@ export function Dialog({
       closeRef.current();
     };
     document.addEventListener('keydown', onKey);
-    const first = ref.current?.querySelector<HTMLElement>('input, select, textarea, button.btn-primary');
-    first?.focus();
+    // Phones and tablets: no focus on a text field, the on-screen keyboard would cover the dialog.
+    if (!window.matchMedia?.(MOBILE_QUERY).matches) {
+      const first = ref.current?.querySelector<HTMLElement>('input, select, textarea, button.btn-primary');
+      first?.focus();
+    }
     return () => document.removeEventListener('keydown', onKey);
   }, []);
   // Enter in a text field confirms the dialog with its primary button (like a form submit).

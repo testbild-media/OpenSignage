@@ -256,7 +256,7 @@ export function SchedulesPage() {
               {shown.length === 0 ? (
                 <div className="state state-empty state-compact">{entries.length === 0 ? t('admin.schedules.entriesEmpty') : t('admin.schedules.entriesNoMatch')}</div>
               ) : (
-                <table className="table rules-table entries-table">
+                <table className="table rules-table entries-table table-cards">
                   <thead>
                     <tr>
                       <th>{t('admin.schedules.col.time')}</th>
@@ -273,7 +273,7 @@ export function SchedulesPage() {
                       const running = runningNow(e, at, tz);
                       return (
                         <tr key={`${e.kind}:${e.id}`} className={`${e.enabled ? '' : 'rule-disabled'} ${running ? 'entry-running' : ''}`}>
-                          <td className="nowrap entry-time">
+                          <td className="nowrap entry-time" data-label={t('admin.schedules.col.time')}>
                             <span className="strong">
                               {e.window.start}–{e.window.end}
                             </span>{' '}
@@ -285,11 +285,11 @@ export function SchedulesPage() {
                               </div>
                             )}
                           </td>
-                          <td className="nowrap">
+                          <td className="nowrap entry-days" data-label={t('admin.schedules.col.days')}>
                             <div>{formatDays(e.window.days, (d) => labels[d] ?? '')}</div>
                             {hasPeriod(e.window) && <PeriodLine entry={e} today={now.date} lang={lang} zoneId={previewZone(e, zones.map((z) => z.id))} />}
                           </td>
-                          <td>
+                          <td className="entry-name" data-label={t('admin.schedules.field.name')}>
                             {e.editable ? (
                               <button type="button" className="link-btn strong" onClick={() => setEditing({ kind: 'entry', entry: e })}>
                                 {e.name}
@@ -298,12 +298,12 @@ export function SchedulesPage() {
                               <strong>{e.name}</strong>
                             )}
                           </td>
-                          <td>
+                          <td className="entry-changes" data-label={t('admin.schedules.col.changes')}>
                             {e.changes.map((c, i) => (
                               <ChangeSummary key={i} change={c} zones={zones} playlists={playlistsQ.data?.playlists} />
                             ))}
                           </td>
-                          <td>
+                          <td className="entry-enabled" data-label={t('admin.schedules.field.enabled')}>
                             {e.editable ? (
                               <Switch checked={e.enabled} busy={toggling === e.id} label={e.enabled ? t('admin.schedules.on') : t('admin.schedules.off')} onChange={() => void toggle.run(e)} />
                             ) : (
@@ -342,7 +342,7 @@ export function SchedulesPage() {
                   <div className="muted">{t('admin.schedules.defaultsHint')}</div>
                 </div>
               </div>
-              <table className="table rules-table">
+              <table className="table rules-table table-cards">
                 <thead>
                   <tr>
                     <th>{t('admin.schedules.filter.zone')}</th>
@@ -358,8 +358,8 @@ export function SchedulesPage() {
                     return (
                       <tr key={z.id} id={`zone-${z.id}`}>
                         <td className="strong">{z.name}</td>
-                        <td>{rule ? rule.name : <span className="muted">{t('admin.schedules.noDefault')}</span>}</td>
-                        <td>
+                        <td data-label={t('admin.schedules.field.name')}>{rule ? rule.name : <span className="muted">{t('admin.schedules.noDefault')}</span>}</td>
+                        <td data-label={rule ? t('admin.schedules.col.changes') : undefined}>
                           {rule && (
                             <ChangeSummary
                               change={{ zoneIds: [z.id], playlistId: rule.playlistId, groupPlaylists: rule.groupPlaylists, prices: rule.prices, ticker: rule.ticker, images: rule.images }}

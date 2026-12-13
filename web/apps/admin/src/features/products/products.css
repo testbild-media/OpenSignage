@@ -332,3 +332,18 @@ span.product-thumb-empty {
     font-size: 11px;
   }
 }
+
+/* Phones and tablets: one card per product (app.css .table-cards); the order is changed on a
+   larger screen (drag handle hidden). */
+@media (max-width: 900px) {
+  .product-table-fixed {
+    table-layout: auto;
+  }
+  .table-cards.product-table .col-handle {
+    display: none;
+  }
+  .product-desc {
+    max-width: none;
+    white-space: normal;
+  }
+}

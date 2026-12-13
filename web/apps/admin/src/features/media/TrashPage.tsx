@@ -238,7 +238,7 @@ export function TrashPage() {
         emptyText={t('media.trash.isEmpty')}
       >
         <div className="mm-table-wrap">
-          <table className="table">
+          <table className="table table-cards">
             <thead>
               <tr>
                 <th className="mm-check-cell">

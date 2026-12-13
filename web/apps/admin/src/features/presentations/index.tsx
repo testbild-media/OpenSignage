@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router';
-import { Copy, LayoutTemplate, Plus, Presentation as PresIcon, Trash2 } from 'lucide-react';
+import { Link, useNavigate } from 'react-router';
+import { Copy, LayoutTemplate, MonitorSmartphone, Plus, Presentation as PresIcon, Trash2 } from 'lucide-react';
 import type { Presentation, Slide, Typography } from '@opensignage/contracts';
 import { renderThumbnail, type LiveStore } from '@opensignage/render';
 import type { Feature, NavChild } from '../types';
 import { del, get, post } from '../../lib/api';
-import { useAction, useQuery, useT } from '../../lib/hooks';
+import { useAction, useMobile, useQuery, useT } from '../../lib/hooks';
 import { useEvents } from '../../lib/events';
 import { loadCustomFonts } from '../../lib/fonts';
 import { FULL_ACCESS, useRights, type ContentAccess } from '../../lib/rights';
@@ -280,6 +280,32 @@ function PresentationsPage() {
   );
 }
 
+/**
+ * The editor needs a large screen: on phones and tablets in portrait it says so first (and
+ * can still be opened). Presentations, playlists and schedules can be changed there anyway.
+ */
+function EditorGate() {
+  const t = useT();
+  const mobile = useMobile();
+  const [open, setOpen] = useState(false);
+  if (!mobile || open) return <EditorPage />;
+  return (
+    <div className="page page-narrow editor-gate">
+      <div className="card">
+        <MonitorSmartphone size={28} />
+        <h2>{t('pres.mobile.title')}</h2>
+        <p className="muted">{t('pres.mobile.text')}</p>
+        <div className="page-actions">
+          <Link className="btn btn-primary" to="/presentations">
+            {t('common.action.back')}
+          </Link>
+          <Button onClick={() => setOpen(true)}>{t('pres.mobile.open')}</Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function usePresentationChildren(): NavChild[] {
   const q = useQuery<{ presentations: PresSummary[] }>('/api/v1/presentations');
   useEvents(['content'], () => q.reload());
@@ -289,7 +315,7 @@ function usePresentationChildren(): NavChild[] {
 export const presentationsFeature: Feature = {
   routes: [
     { path: '/presentations', element: <PresentationsPage />, minRole: 'operator' },
-    { path: '/presentations/:id', element: <EditorPage />, minRole: 'operator', fullscreen: true },
+    { path: '/presentations/:id', element: <EditorGate />, minRole: 'operator', fullscreen: true },
   ],
   nav: [{ key: 'presentations', label: 'admin.nav.presentations', icon: PresIcon, path: '/presentations', minRole: 'operator', order: 30, useChildren: usePresentationChildren }],
 };

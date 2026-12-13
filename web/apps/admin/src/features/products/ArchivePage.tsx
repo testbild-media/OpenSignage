@@ -72,7 +72,7 @@ export function ArchivePage() {
       <PageHeader title={t('admin.products.archive.title')} subtitle={t('admin.products.archive.subtitle')} />
       {restore.error != null && <div className="form-error">{errorText(restore.error)}</div>}
       <DataState loading={q.loading && !q.data} error={q.error} onRetry={q.reload} empty={items.length === 0} emptyText={t('admin.products.archive.empty')}>
-        <table className="table product-table">
+        <table className="table product-table table-cards">
           <thead>
             <tr>
               <th>{t('admin.products.field.name')}</th>

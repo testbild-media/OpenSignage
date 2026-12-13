@@ -20,6 +20,13 @@ below are the English ones.
 Nothing you edit reaches the screens until you **publish** it. Drafts are saved
 automatically.
 
+**On a phone or tablet:** the web interface fits small screens. The menu opens with the
+button at the top left, tables become one card per row and dialogs fill the screen.
+Playlists, time schedules, products, media, zones and devices are changed there as on a
+computer; in a playlist, *Add content* opens the list of presentations, slides and media –
+a tap adds an entry – and the arrows of an entry move it up or down. The presentation editor
+needs a larger screen: on a phone it asks first and can still be opened.
+
 ## From an empty server to the first screen
 
 1. **Media** – upload images and videos (drag and drop, resumable).

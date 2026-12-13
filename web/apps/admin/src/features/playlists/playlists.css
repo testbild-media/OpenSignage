@@ -101,3 +101,68 @@
 .pl-window-note {
   margin: 0 0 8px;
 }
+
+/* Phones and tablets: the content to add is a full-screen sheet (a tap adds), entries move
+   with arrows instead of drag and drop. Touch devices with wider screens get the arrows too. */
+.pl-move,
+.pl-sheet-head {
+  display: none;
+}
+@media (max-width: 900px), (pointer: coarse) {
+  .pl-move {
+    display: inline-flex;
+    gap: 2px;
+  }
+}
+@media (max-width: 900px) {
+  .pl-editor {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+  .pl-sidebar {
+    display: none;
+  }
+  .pl-sidebar.sheet-open {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    border: 0;
+    padding: 12px 14px calc(14px + env(safe-area-inset-bottom));
+  }
+  .pl-sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .pl-sheet-head h2 {
+    margin: 0;
+    font-size: 17px;
+  }
+  .pl-src {
+    padding: 10px 8px;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .pl-main {
+    padding: 14px;
+  }
+  .pl-title {
+    max-width: none;
+    width: 100%;
+  }
+  .pl-item {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+  .pl-item .grip {
+    display: none;
+  }
+  .pl-item .pl-name {
+    flex: 1 1 60%;
+  }
+  .pl-items {
+    min-height: 120px;
+  }
+}

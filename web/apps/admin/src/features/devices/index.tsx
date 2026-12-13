@@ -200,7 +200,7 @@ function DevicesPage() {
         empty={list.data?.devices.length === 0}
         emptyText={t('devices.empty')}
       >
-        <table className="table">
+        <table className="table table-cards">
           <thead>
             <tr>
               <th>{t('fields.name')}</th>

@@ -298,7 +298,7 @@ export function ChangeFields({
         {d.prices.length === 0 ? (
           <div className="state state-empty state-compact">{t('admin.schedules.prices.empty')}</div>
         ) : (
-          <table className="table price-table">
+          <table className="table price-table table-cards">
             <thead>
               <tr>
                 <th>{t('admin.schedules.prices.target')}</th>
@@ -364,7 +364,7 @@ export function ChangeFields({
         {d.images.length === 0 ? (
           <div className="state state-empty state-compact">{t('admin.schedules.images.empty')}</div>
         ) : (
-          <table className="table price-table">
+          <table className="table price-table table-cards">
             <thead>
               <tr>
                 <th>{t('admin.schedules.images.slot')}</th>

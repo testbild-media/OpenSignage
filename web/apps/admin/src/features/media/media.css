@@ -676,3 +676,37 @@
 .mm-name-cell {
   min-width: 180px;
 }
+
+/* Touch screens (no hover): the actions and the selection box of a tile are always shown. */
+@media (hover: none) {
+  .mm-tile-actions {
+    opacity: 1;
+  }
+  .mm-tile:not(.selected):not(:hover):not(:focus-within) .mm-check.idle {
+    opacity: 1;
+  }
+}
+/* Phones and tablets: two tiles side by side, the upload list across the bottom. */
+@media (max-width: 900px) {
+  .mm-grid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+  }
+  .mm-grid-sm {
+    grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  }
+  .mm-uploads {
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    width: auto;
+  }
+  .mm-kv {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .mm-check input {
+    width: 20px;
+    height: 20px;
+  }
+}

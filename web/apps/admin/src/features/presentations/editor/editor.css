@@ -172,6 +172,12 @@
 .editor .rail-item:hover .rail-actions {
   display: flex;
 }
+/* Touch screens (tablets): the slide actions of the selected slide are always shown. */
+@media (hover: none) {
+  .editor .rail-item.active .rail-actions {
+    display: flex;
+  }
+}
 .editor .rail-actions .icon-btn {
   width: 24px;
   height: 24px;

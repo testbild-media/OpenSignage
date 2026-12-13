@@ -84,7 +84,7 @@ function ProductTable({ products, onReorder, h }: { products: Product[]; onReord
     );
   };
   return (
-    <table className="table product-table product-table-fixed">
+    <table className="table product-table product-table-fixed table-cards">
       <thead>
         <tr>
           <th className="col-handle" />
@@ -122,7 +122,7 @@ function ProductTable({ products, onReorder, h }: { products: Product[]; onReord
               </td>
               <td className="nowrap muted">{quantityText(p, t, lang)}</td>
               <td className="nowrap num">{formatMoney(p.price.amount, p.price.currency, lang)}</td>
-              <td>
+              <td className="card-wide">
                 <StatusToggle value={p.status} busy={busy} canHide={isAdmin} readOnly={!edit} label={t('admin.products.statusOf', { name: p.name })} onChange={(s) => h.setStatus(p.id, s)} />
                 {overrideChips(p.id, p.zoneStatus, 'product', busy)}
               </td>
@@ -154,7 +154,7 @@ function ProductTable({ products, onReorder, h }: { products: Product[]; onReord
                       <span className="ellipsis">{v.name}</span>
                     </div>
                   </td>
-                  <td>
+                  <td className="card-wide">
                     <StatusToggle value={v.status} busy={vbusy} canHide={isAdmin} readOnly={!edit} label={t('admin.products.statusOf', { name: `${p.name} – ${v.name}` })} onChange={(s) => h.setStatus(v.id, s, undefined, 'variant')} />
                     {overrideChips(v.id, v.zoneStatus, 'variant', vbusy)}
                   </td>

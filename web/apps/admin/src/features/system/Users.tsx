@@ -232,7 +232,7 @@ export function UsersPage() {
       />
       <ErrorText error={remove.error} />
       <DataState loading={users.loading && !users.data} error={users.error} onRetry={users.reload}>
-        <table className="table">
+        <table className="table table-cards">
           <thead>
             <tr>
               <th>{t('admin.users.displayName')}</th>

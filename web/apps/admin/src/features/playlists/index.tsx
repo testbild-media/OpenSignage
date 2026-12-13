@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { ChevronRight, Clock, Copy, Film, GripVertical, ListVideo, Pencil, Plus, Presentation as PresIcon, Trash2, Upload, Image as ImageIcon } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChevronRight, Clock, Copy, Film, GripVertical, ListVideo, Pencil, Plus, Presentation as PresIcon, Trash2, Upload, Image as ImageIcon } from 'lucide-react';
 import { MAX_PLAYLIST_SCREENS, type Playlist, type PlaylistCell, type PlaylistItem, type Presentation, type Window } from '@opensignage/contracts';
 import { getLanguage } from '@opensignage/i18n';
 import type { Feature, NavChild } from '../types';
 import { ApiError, del, errorText, get, patch, post, put } from '../../lib/api';
-import { useAction, useQuery, useT } from '../../lib/hooks';
+import { useAction, useMobile, useQuery, useT, useTouch } from '../../lib/hooks';
 import { useEvents } from '../../lib/events';
 import { useConfirm, useToast } from '../../components/feedback';
 import { Badge, Button, DataState, Dialog, ErrorText, Field, IconButton, PageHeader, Select, TextInput } from '../../components/ui';
@@ -98,7 +98,7 @@ function PlaylistsPage() {
       />
       <ErrorText error={remove.error ?? duplicate.error} />
       <DataState loading={list.loading && !list.data} error={list.error} onRetry={list.reload} empty={list.data?.playlists.length === 0} emptyText={t('playlists.empty')}>
-        <table className="table">
+        <table className="table table-cards">
           <thead>
             <tr>
               <th>{t('fields.name')}</th>
@@ -112,8 +112,8 @@ function PlaylistsPage() {
               const access = p.access ?? FULL_ACCESS;
               return (
                 <tr key={p.id} className="clickable" onClick={() => navigate(`/playlists/${p.id}`)}>
-                  <td>{p.name}</td>
-                  <td>{p.itemCount}</td>
+                  <td className="strong">{p.name}</td>
+                  <td data-label={t('playlists.items')}>{p.itemCount}</td>
                   <td>
                     {p.publishedVersion ? p.hasChanges ? <Badge tone="warning">{t('editor.changesNotPublished')}</Badge> : <Badge tone="success">{t('pres.published')}</Badge> : <Badge>{t('editor.neverPublished')}</Badge>}{' '}
                     {!access.edit && <Badge>{t('admin.readOnly.badge')}</Badge>}
@@ -164,8 +164,16 @@ function PlaylistsPage() {
 
 type DragPayload = { kind: 'presentation' | 'slide' | 'media'; refId: string; presentationId?: string; mediaKind?: string } | { move: string };
 
-function Sidebar({ onAdd }: { onAdd: (p: Exclude<DragPayload, { move: string }>) => void }) {
+/**
+ * Presentations, slides and media to add: dragged into the playlist (or double-clicked) on a
+ * desktop; on phones and tablets a full-screen sheet where a tap adds.
+ */
+function Sidebar({ onAdd, mobile, open: sheetOpen, onClose }: { onAdd: (p: Exclude<DragPayload, { move: string }>) => void; mobile: boolean; open: boolean; onClose: () => void }) {
   const t = useT();
+  // A tap (phones, tablets, touch screens) or a double click (desktop) adds.
+  const touch = useTouch();
+  const tap = mobile || touch;
+  const addOn = (p: Exclude<DragPayload, { move: string }>) => (tap ? { onClick: () => onAdd(p) } : { onDoubleClick: () => onAdd(p) });
   const [tab, setTab] = useState<'media' | 'presentations'>('presentations');
   const [folder, setFolder] = useState('root');
   const [q, setQ] = useState('');
@@ -202,7 +210,15 @@ function Sidebar({ onAdd }: { onAdd: (p: Exclude<DragPayload, { move: string }>)
     />
   );
   return (
-    <aside className="pl-sidebar">
+    <aside className={`pl-sidebar ${sheetOpen ? 'sheet-open' : ''}`}>
+      {mobile && (
+        <div className="pl-sheet-head">
+          <h2>{t('playlists.addContent')}</h2>
+          <Button variant="primary" onClick={onClose}>
+            {t('common.action.close')}
+          </Button>
+        </div>
+      )}
       <input
         type="search"
         className="input input-sm"
@@ -227,12 +243,12 @@ function Sidebar({ onAdd }: { onAdd: (p: Exclude<DragPayload, { move: string }>)
             <div className="pl-group">{t('playlists.searchContent')}</div>
             {search.data && contentHits === 0 && <div className="faint pad">{t('playlists.noContentMatch')}</div>}
             {search.data?.presentations.map((p) => (
-              <div key={p.id} className="pl-src" draggable onDragStart={drag({ kind: 'presentation', refId: p.id })} onDoubleClick={() => onAdd({ kind: 'presentation', refId: p.id })}>
+              <div key={p.id} className="pl-src" draggable onDragStart={drag({ kind: 'presentation', refId: p.id })} {...addOn({ kind: 'presentation', refId: p.id })}>
                 <PresIcon size={14} /> {p.name}
               </div>
             ))}
             {search.data?.slides.map((s) => (
-              <div key={s.slideId} className="pl-src" draggable onDragStart={drag({ kind: 'slide', refId: s.slideId, presentationId: s.presentationId })} onDoubleClick={() => onAdd({ kind: 'slide', refId: s.slideId, presentationId: s.presentationId })}>
+              <div key={s.slideId} className="pl-src" draggable onDragStart={drag({ kind: 'slide', refId: s.slideId, presentationId: s.presentationId })} {...addOn({ kind: 'slide', refId: s.slideId, presentationId: s.presentationId })}>
                 <ChevronRight size={14} /> {s.name || s.slideId.slice(0, 6)} <span className="faint">· {s.presentationName}</span>
               </div>
             ))}
@@ -248,8 +264,21 @@ function Sidebar({ onAdd }: { onAdd: (p: Exclude<DragPayload, { move: string }>)
           <DataState loading={pres.loading && !pres.data} error={pres.error}>
             {pres.data?.presentations.map((p) => (
               <div key={p.id}>
-                <div className={`pl-src ${p.publishedVersion ? '' : 'faint'}`} draggable={!!p.publishedVersion} onDragStart={drag({ kind: 'presentation', refId: p.id })} onDoubleClick={() => p.publishedVersion && onAdd({ kind: 'presentation', refId: p.id })}>
-                  <button type="button" className="icon-btn" onClick={() => setOpen(open === p.id ? null : p.id)}>
+                <div
+                  className={`pl-src ${p.publishedVersion ? '' : 'faint'}`}
+                  draggable={!!p.publishedVersion}
+                  onDragStart={drag({ kind: 'presentation', refId: p.id })}
+                  {...(p.publishedVersion ? addOn({ kind: 'presentation', refId: p.id }) : {})}
+                >
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    aria-label={t('playlists.showSlides')}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setOpen(open === p.id ? null : p.id);
+                    }}
+                  >
                     <ChevronRight size={14} className={open === p.id ? 'rot90' : ''} />
                   </button>
                   <PresIcon size={14} /> {p.name}
@@ -257,7 +286,7 @@ function Sidebar({ onAdd }: { onAdd: (p: Exclude<DragPayload, { move: string }>)
                 </div>
                 {open === p.id &&
                   slides.data?.draft.slides.map((s, i) => (
-                    <div key={s.id} className="pl-src pl-slide" draggable onDragStart={drag({ kind: 'slide', refId: s.id, presentationId: p.id })} onDoubleClick={() => onAdd({ kind: 'slide', refId: s.id, presentationId: p.id })}>
+                    <div key={s.id} className="pl-src pl-slide" draggable onDragStart={drag({ kind: 'slide', refId: s.id, presentationId: p.id })} {...addOn({ kind: 'slide', refId: s.id, presentationId: p.id })}>
                       {s.name || t('editor.slide.number', { n: i + 1 })}
                     </div>
                   ))}
@@ -267,7 +296,7 @@ function Sidebar({ onAdd }: { onAdd: (p: Exclude<DragPayload, { move: string }>)
         )}
         {!term && tab === 'media' && media()}
       </div>
-      <div className="faint pad">{t('playlists.dragHint')}</div>
+      <div className="faint pad">{t(tap ? 'playlists.tapHint' : 'playlists.dragHint')}</div>
     </aside>
   );
 }
@@ -510,11 +539,33 @@ function PlaylistEditor() {
     return src?.window ? { window: followingWindow(src.window), from: names[src.refId]?.name ?? '' } : undefined;
   };
   const tracks = doc?.screens && doc.screens > 1 ? doc.screens : 1;
+  // Phones and tablets: the content to add is a sheet; entries move with arrows (no drag and drop on touch).
+  const mobile = useMobile();
+  const touch = useTouch();
+  const [sheet, setSheet] = useState(false);
+  const move = (i: number, delta: number): void =>
+    update((d) => {
+      const j = i + delta;
+      if (j < 0 || j >= d.items.length) return;
+      const [it] = d.items.splice(i, 1);
+      d.items.splice(j, 0, it!);
+    });
+  const moveButtons = (i: number, count: number) => (
+    <span className="pl-move">
+      <IconButton label={t('playlists.moveUp')} disabled={i === 0} onClick={() => move(i, -1)}>
+        <ArrowUp size={15} />
+      </IconButton>
+      <IconButton label={t('playlists.moveDown')} disabled={i === count - 1} onClick={() => move(i, 1)}>
+        <ArrowDown size={15} />
+      </IconButton>
+    </span>
+  );
   const add = (p: Exclude<DragPayload, { move: string }>, at?: number): void => {
     if (tracks > 1 && p.kind === 'presentation') {
       toast(t('playlists.tracks.noPresentations'), 'error');
       return;
     }
+    if (mobile || touch) toast(t('playlists.added'));
     const play = defaultPlay(p.kind, p.mediaKind, defaults, tracks);
     const item: PlaylistItem = { id: newId(), kind: p.kind, refId: p.refId, ...(p.presentationId ? { presentationId: p.presentationId } : {}), play, ...(p.kind === 'media' ? { fit: defaults.fit } : {}) };
     // Only enrich a known name; unknown items get name and kind from the name-resolving effect.
@@ -615,7 +666,7 @@ function PlaylistEditor() {
   if (!detail || !doc) return <DataState loading error={null}>{null}</DataState>;
   return (
     <div className={`pl-editor ${readOnly ? 'read-only' : ''}`}>
-      {readOnly ? <div /> : <Sidebar onAdd={(p) => add(p)} />}
+      {readOnly ? <div /> : <Sidebar onAdd={(p) => add(p)} mobile={mobile} open={sheet} onClose={() => setSheet(false)} />}
       <div className="pl-main">
         <div className="page-header">
           <div>
@@ -649,6 +700,11 @@ function PlaylistEditor() {
             <Link className="btn btn-secondary" to="/playlists">
               {t('common.action.back')}
             </Link>
+            {mobile && !readOnly && (
+              <Button icon={<Plus size={16} />} onClick={() => setSheet(true)}>
+                {t('playlists.addContent')}
+              </Button>
+            )}
             {readOnly ? (
               <CopyForZoneButton kind="playlists" id={detail.id} zoneIds={detail.copyZones ?? []} onCopied={(newId) => void navigate(`/playlists/${newId}`)} />
             ) : (
@@ -746,6 +802,7 @@ function PlaylistEditor() {
                     <Badge>{it.play.mode === 'duration' ? `${Math.round(it.play.ms / 1000)} s` : `${it.play.count}×`}</Badge>
                     {it.window && <WindowBadge window={it.window} />}
                   </span>
+                  {!readOnly && moveButtons(i, doc.items.length)}
                   <IconButton label={t('common.action.edit')} onClick={() => setEditing(it)}>
                     <Pencil size={15} />
                   </IconButton>
@@ -780,6 +837,7 @@ function PlaylistEditor() {
                 {it.window && <WindowBadge window={it.window} />}
                 <Badge>{it.play.mode === 'duration' ? `${Math.round(it.play.ms / 1000)} s` : `${it.play.count}×`}</Badge>
                 {it.fit && <span className="faint">{t(`admin.fit.${it.fit}`)}</span>}
+                {!readOnly && moveButtons(i, doc.items.length)}
                 <IconButton label={t('common.action.edit')} onClick={() => setEditing(it)}>
                   <Pencil size={15} />
                 </IconButton>

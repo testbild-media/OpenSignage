@@ -411,3 +411,62 @@
   min-width: 0;
   padding: 0 12px;
 }
+
+/* Small screens: the filters stack, the date stays in one line; a card per time window. */
+@media (max-width: 900px) {
+  .schedule-filters {
+    gap: 10px;
+  }
+  .schedule-date {
+    flex-wrap: wrap;
+  }
+  .entries-table tr.entry-running {
+    border-color: var(--os-success, #2ea043);
+  }
+  .entries-table tr.entry-running td {
+    background: none;
+  }
+  /* A compact card per time window: time and days, name, changes, switch and actions. */
+  .entries-table.table-cards tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 2px 12px;
+  }
+  .entries-table.table-cards td {
+    width: auto;
+  }
+  .entries-table.table-cards td::before {
+    display: none;
+  }
+  .entries-table.table-cards td[data-label] {
+    padding-left: 0;
+    min-height: 0;
+  }
+  .entries-table .entry-time {
+    font-size: 15px;
+  }
+  .entries-table .entry-days {
+    color: var(--os-text-muted);
+  }
+  .entries-table .entry-name,
+  .entries-table .entry-changes {
+    grid-column: 1 / -1;
+  }
+  .entries-table .entry-changes {
+    padding-bottom: 6px;
+  }
+  .entries-table.table-cards td.row-actions {
+    padding-top: 0;
+    flex-wrap: nowrap;
+  }
+  .price-table td:first-child {
+    width: auto;
+  }
+  .event-head {
+    max-width: none;
+  }
+  .now-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

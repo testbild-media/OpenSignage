@@ -77,7 +77,7 @@ export function AlertList({ alerts, onChanged }: { alerts: Alert[]; onChanged?: 
   const groups = groupAlerts(openAlerts(alerts));
   return (
     <>
-      <table className="table alert-table">
+      <table className="table alert-table table-cards">
         <thead>
           <tr>
             <th>{t('devices.alerts.device')}</th>
@@ -140,7 +140,7 @@ export function AckedList({ alerts, onChanged }: { alerts: Alert[]; onChanged?: 
   const acked = alerts.filter((a) => a.ack);
   return (
     <>
-      <table className="table alert-table alert-acked">
+      <table className="table alert-table alert-acked table-cards">
         <thead>
           <tr>
             <th>{t('devices.alerts.device')}</th>

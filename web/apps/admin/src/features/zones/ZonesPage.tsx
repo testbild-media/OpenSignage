@@ -135,7 +135,7 @@ export function ZonesPage() {
       />
       <ErrorText error={remove.error} />
       <DataState loading={zones.loading && !zones.data} error={zones.error} onRetry={zones.reload} empty={list.length === 0} emptyText={t('admin.zones.empty')}>
-        <table className="table">
+        <table className="table table-cards">
           <thead>
             <tr>
               <th>{t('admin.zones.name')}</th>
