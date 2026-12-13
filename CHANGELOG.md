@@ -4,6 +4,34 @@ All notable changes to OpenSignage are documented in this file. The format is ba
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/).
 
+## 1.6.0 – 2026-12-13
+
+A new time schedules page, time windows that change several zones at once, and a web
+interface that works on phones and tablets. Installations
+on 1.x update from the web interface (Settings → Updates); no installer needed. Existing rules
+keep running unchanged and appear in the new table.
+
+### Added
+- Time schedules: a time window can hold several changes, each for the zones you choose or
+  for all zones – e.g. Friday and Saturday 20:00–02:00, zones 1–3 get playlist A and zone 4
+  playlist B with a ticker. It shows as one entry and is switched on, off, copied or deleted as
+  one. A change can be copied for other zones in the editor. A rule from before turns into
+  such an entry when it is saved in the editor, so more zones can be added.
+- Phones and tablets: the web interface fits small screens – a menu button instead of the
+  sidebar, one card per table row, dialogs across the whole screen, larger touch targets.
+  Actions that a computer shows on hover (media tiles, presentation cards) are always shown on
+  touch screens. In a playlist, *Add content* opens the presentations, slides and media as a
+  list where a tap adds; arrows move an entry up or down. On a phone the presentation editor
+  says that it needs a larger screen and can still be opened. On a computer nothing changes.
+
+### Changed
+- The schedule page is one table of all time windows sorted by their start time, with what
+  each changes in which zones and a mark on the windows that run now. It starts with all
+  windows from today on; one day can be shown (today, or day by day with the arrows next to
+  the date), a weekday, or all windows including the ones that are over (e.g. to duplicate an
+  old event); a zone filter narrows it to one zone. Above it, what every zone plays now; below it, the
+  default of every zone. The weekly timelines per zone are gone.
+
 ## 1.5.1 – 2026-12-08
 
 Time windows are quicker to set up one after the other. Installations on 1.x update from the
