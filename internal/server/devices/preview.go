@@ -1,19 +1,15 @@
 package devices
 
 import (
-	"database/sql"
 	"encoding/json"
 	"errors"
 	"net/http"
 	"time"
 
-	"opensignage/internal/common/version"
 	"opensignage/internal/contracts"
-	"opensignage/internal/schedule"
 	"opensignage/internal/server/core"
-	"opensignage/internal/server/devices/deploy"
-	"opensignage/internal/server/devices/live"
 	"opensignage/internal/server/httpx"
+	"opensignage/internal/server/zoneeval"
 )
 
 // previewScreen is one screen of the zone in the preview: a device, or a display group (or
@@ -39,19 +35,6 @@ type previewScreen struct {
 	Items []string `json:"items"`
 }
 
-type previewRule struct {
-	ID    string `json:"id"`
-	Name  string `json:"name"`
-	Scope string `json:"scope"`
-}
-
-// previewTicker is the ticker of the time schedule over the content (as the players get it).
-type previewTicker struct {
-	Text     string                   `json:"text"`
-	Template contracts.TickerTemplate `json:"template"`
-	RuleID   string                   `json:"ruleId"`
-}
-
 type previewResult struct {
 	ZoneID    string `json:"zoneId"`
 	ZoneName  string `json:"zoneName"`
@@ -62,11 +45,11 @@ type previewResult struct {
 	Manifest *contracts.Manifest        `json:"manifest"`
 	Live     *contracts.LiveState       `json:"live"`
 	Prices   map[string]contracts.Money `json:"prices"`
-	Ticker   *previewTicker             `json:"ticker"`
+	Ticker   *zoneeval.Ticker           `json:"ticker"`
 	// Images that active rules swap into image placeholders (slot -> asset id).
-	Images      map[string]string `json:"images"`
-	ActiveRules []previewRule     `json:"activeRules"`
-	Screens     []previewScreen   `json:"screens"`
+	Images      map[string]string     `json:"images"`
+	ActiveRules []zoneeval.ActiveRule `json:"activeRules"`
+	Screens     []previewScreen       `json:"screens"`
 }
 
 // zonePreview answers "what do the screens of this zone show" – now or at another moment
@@ -93,103 +76,44 @@ func (m *Module) zonePreview(w http.ResponseWriter, r *http.Request, p *core.Pri
 		}
 		at = t
 	}
-	var name, state, changedAt string
-	err := m.app.DB.R.QueryRowContext(ctx, `SELECT name, state, COALESCE(state_changed_at, '') FROM zones WHERE id = ?`, zoneID).
-		Scan(&name, &state, &changedAt)
-	if errors.Is(err, sql.ErrNoRows) {
-		return httpx.ErrNotFound
-	}
-	if err != nil {
-		return err
-	}
-	var closedSince time.Time
-	if changedAt != "" {
-		closedSince, _ = time.Parse(time.RFC3339Nano, changedAt) // unparsable = unknown (midnight)
-	}
+	stateOverride := ""
 	switch v := q.Get("state"); v {
 	case "":
 	case contracts.ZoneOpen, contracts.ZoneClosed:
-		if v != state {
-			state, closedSince = v, at // closed from the previewed moment on
-		}
+		stateOverride = v
 	default:
 		return httpx.Invalid("state", "invalid_value")
 	}
 
-	man, err := m.builder.Build(ctx, zoneID, m.app.Settings.Get().Timezone, version.Version)
-	if errors.Is(err, deploy.ErrZoneNotFound) {
+	snap, err := zoneeval.Evaluate(ctx, m.app.DB, m.builder, zoneID, zoneeval.Options{
+		At:            at,
+		StateOverride: stateOverride,
+		Location:      loc,
+	})
+	if errors.Is(err, zoneeval.ErrZoneNotFound) {
 		return httpx.ErrNotFound
 	}
 	if err != nil {
 		return err
 	}
-	states, err := live.Compute(ctx, m.app.DB.R, []string{zoneID}, time.Now())
-	if err != nil {
-		return err
-	}
-	st := states[zoneID]
-	if st == nil {
-		return httpx.ErrNotFound
-	}
-	st.Zone.State = state
 
-	d := schedule.Deployment{ZoneID: zoneID, Rules: man.Rules, ClosedPlaylistID: man.ClosedPlaylistID, Groups: man.Groups,
-		Playlists: map[string]bool{}, Items: map[string][]schedule.Item{}}
-	tracks := map[string]int{} // playlist id -> screens it is made for (tracks)
-	for _, raw := range man.Playlists {
-		var pl struct {
-			ID      string `json:"id"`
-			Screens int    `json:"screens"`
-			Items   []struct {
-				ID     string            `json:"id"`
-				Window *contracts.Window `json:"window"`
-			} `json:"items"`
-		}
-		if json.Unmarshal(raw, &pl) == nil && pl.ID != "" {
-			d.Playlists[pl.ID] = true
-			tracks[pl.ID] = pl.Screens
-			items := make([]schedule.Item, 0, len(pl.Items))
-			windowed := false
-			for _, it := range pl.Items {
-				items = append(items, schedule.Item{ID: it.ID, Window: it.Window})
-				windowed = windowed || it.Window != nil
-			}
-			if windowed {
-				d.Items[pl.ID] = items
-			}
-		}
-	}
-	closed := state == contracts.ZoneClosed
-	eval := func(groupID string) schedule.Result {
-		return d.Evaluate(schedule.Screen{GroupID: groupID, ZoneClosed: closed, ClosedSince: closedSince}, at, loc)
-	}
-	top := eval("")
-	out := previewResult{ZoneID: zoneID, ZoneName: name, At: at.In(loc).Format(time.RFC3339), Timezone: loc.String(),
-		ZoneState: state, Manifest: man, Live: st, Prices: top.Prices, ActiveRules: []previewRule{}, Screens: []previewScreen{}}
-	if out.Prices == nil {
-		out.Prices = map[string]contracts.Money{}
-	}
-	out.Images = top.Images
-	if out.Images == nil {
-		out.Images = map[string]string{}
-	}
-	rules := map[string]contracts.Rule{}
-	for _, ru := range man.Rules {
-		rules[ru.ID] = ru
-	}
-	for _, id := range top.ActiveRuleIDs {
-		out.ActiveRules = append(out.ActiveRules, previewRule{ID: id, Name: rules[id].Name, Scope: rules[id].Scope})
-	}
-	if t := top.Ticker; t != nil {
-		tpl := contracts.DefaultTickerTemplate()
-		if t.Template != nil {
-			tpl = *t.Template
-		}
-		out.Ticker = &previewTicker{Text: t.Text, Template: tpl, RuleID: top.TickerRuleID}
+	out := previewResult{
+		ZoneID:      snap.ZoneID,
+		ZoneName:    snap.ZoneName,
+		At:          snap.At.In(loc).Format(time.RFC3339),
+		Timezone:    loc.String(),
+		ZoneState:   snap.ZoneState,
+		Manifest:    snap.Manifest,
+		Live:        snap.Live,
+		Prices:      snap.Prices,
+		Ticker:      snap.Ticker,
+		Images:      snap.Images,
+		ActiveRules: snap.ActiveRules,
+		Screens:     []previewScreen{},
 	}
 
 	screen := func(s previewScreen) previewScreen {
-		res := eval(s.GroupID)
+		res := snap.EvalGroup(s.GroupID)
 		s.Kind, s.PlaylistID, s.RuleID, s.Items = res.Kind, res.PlaylistID, res.RuleID, res.Items
 		if res.Since != nil {
 			s.Since = res.Since.In(loc).Format(time.RFC3339Nano)
@@ -227,11 +151,11 @@ func (m *Module) zonePreview(w http.ResponseWriter, r *http.Request, p *core.Pri
 	virtual := func(groupID, groupName string) {
 		first := screen(previewScreen{GroupID: groupID, GroupName: groupName})
 		out.Screens = append(out.Screens, first)
-		for pos := 2; pos <= tracks[first.PlaylistID] && pos <= contracts.MaxPlaylistScreens; pos++ {
+		for pos := 2; pos <= snap.Tracks[first.PlaylistID] && pos <= contracts.MaxPlaylistScreens; pos++ {
 			out.Screens = append(out.Screens, screen(previewScreen{GroupID: groupID, GroupName: groupName, Position: pos}))
 		}
 	}
-	for _, g := range man.Groups {
+	for _, g := range snap.Manifest.Groups {
 		if !withDevices[g.ID] {
 			virtual(g.ID, g.Name)
 		}

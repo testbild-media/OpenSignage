@@ -10,5 +10,10 @@
   "searching.title": "Wyszukiwanie serwera OpenSignage …",
   "standby.hint": "Przypisz ten ekran do strefy w administracji.",
   "standby.title": "Nie przypisano strefy",
-  "updating": "Instalowanie aktualizacji …"
+  "updating": "Instalowanie aktualizacji …",
+  "web.connecting": "Łączenie …",
+  "web.noPlaylistHint": "Opublikuj prezentację i zaplanuj playlistę dla tej strefy.",
+  "web.noPlaylistTitle": "Brak aktywnej playlisty",
+  "web.serverConnecting": "Łączenie z serwerem …",
+  "web.serverWaiting": "Oczekiwanie na odpowiedź OpenSignage."
 }

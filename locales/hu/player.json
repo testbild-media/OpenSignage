@@ -10,5 +10,10 @@
   "searching.title": "OpenSignage szerver keresése …",
   "standby.hint": "Rendelje hozzá ezt a képernyőt egy zónához az adminisztrációban.",
   "standby.title": "Nincs hozzárendelt zóna",
-  "updating": "Frissítés telepítése …"
+  "updating": "Frissítés telepítése …",
+  "web.connecting": "Csatlakozás …",
+  "web.noPlaylistHint": "Tegyen közzé egy bemutatót, és ütemezzen lejátszási listát ehhez a zónához.",
+  "web.noPlaylistTitle": "Nincs aktív lejátszási lista",
+  "web.serverConnecting": "Csatlakozás a szerverhez …",
+  "web.serverWaiting": "Várakozás az OpenSignage válaszára."
 }

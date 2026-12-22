@@ -10,5 +10,10 @@
   "searching.title": "Se caută serverul OpenSignage …",
   "standby.hint": "Atribuiți acest ecran unei zone în administrare.",
   "standby.title": "Nicio zonă atribuită",
-  "updating": "Se instalează actualizarea …"
+  "updating": "Se instalează actualizarea …",
+  "web.connecting": "Se conectează …",
+  "web.noPlaylistHint": "Publicați o prezentare și programați o listă de redare pentru această zonă.",
+  "web.noPlaylistTitle": "Nicio listă de redare activă",
+  "web.serverConnecting": "Se conectează la server …",
+  "web.serverWaiting": "Se așteaptă răspunsul OpenSignage."
 }

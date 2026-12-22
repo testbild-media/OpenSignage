@@ -68,6 +68,7 @@ var dynamicFamilies = map[string]family{
 	"admin.schedules.midnight.*":    {from: []string{"web/apps/admin/src/features/schedules/windows.ts#MidnightInfo"}},
 	"admin.schedules.ticker.mode.*": {values: []string{"keep", "show", "hide"}, note: "TickerMode in RuleDialog"},
 	"control.status.*":              {from: []string{tsContracts + "#ProductStatus"}},
+	"devices.web.rotation.*":        {values: []string{"0", "90", "180", "270"}, note: "rotation angles in WebDisplays"},
 	"devices.action.*": {values: []string{"sync_now", "reload_player", "restart_client", "reboot_device", "clean_cache", "screenshot", "plasma_regeneration"},
 		note: "server/devices/actions.go actionNames"},
 	"devices.actionError.*": {values: []string{"invalid_params", "not_supported", "player_not_running", "reboot_not_permitted", "send_failed", "unknown_action"},

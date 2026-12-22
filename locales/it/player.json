@@ -10,5 +10,10 @@
   "searching.title": "Ricerca del server OpenSignage …",
   "standby.hint": "Assegna questo schermo a una zona nell’amministrazione.",
   "standby.title": "Nessuna zona assegnata",
-  "updating": "Installazione dell’aggiornamento …"
+  "updating": "Installazione dell’aggiornamento …",
+  "web.connecting": "Connessione …",
+  "web.noPlaylistHint": "Pubblica una presentazione e pianifica una playlist per questa zona.",
+  "web.noPlaylistTitle": "Nessuna playlist attiva",
+  "web.serverConnecting": "Connessione al server …",
+  "web.serverWaiting": "In attesa di risposta da OpenSignage."
 }

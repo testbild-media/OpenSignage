@@ -27,10 +27,12 @@ import { MonitorCard, StatusBadge, StorageCard, SyncCell } from './Monitor';
 import { MAX_PLACE } from '../zones/ZoneScreens';
 import { customModeValid, openAlerts, sameDisplay, type Device, type DeviceConfig } from './model';
 import { useRights } from '../../lib/rights';
+import { WebDisplaysSection, isWebPairingClaim } from './WebDisplays';
 import './devices.css';
 
 interface Pairing {
   id: string;
+  kind?: 'device' | 'web_display';
   pin: string;
   hostname: string;
   name?: string; // given at installation
@@ -52,26 +54,35 @@ function ClaimDialog({
   fingerprint,
   zones,
   onClose,
+  onClaimed,
 }: {
-  pairing: Pairing;
+  pairing: Pairing | null;
   fingerprint: string;
   zones: Zone[];
   onClose: () => void;
+  onClaimed: () => void;
 }) {
   const t = useT();
   const toast = useToast();
   const navigate = useNavigate();
-  const [pin, setPin] = useState('');
-  const [name, setName] = useState(pairing.name || pairing.hostname);
+  const [pin, setPin] = useState(pairing?.pin ?? '');
+  const [name, setName] = useState(pairing ? pairing.name || pairing.hostname : '');
   const [zoneId, setZoneId] = useState('');
   const [scaleMode, setScaleMode] = useState('');
   const claim = useAction(async () => {
-    const d = await post<Device>('/api/v1/devices/claim', {
+    const res = await post<unknown>('/api/v1/devices/claim', {
       pin: pin.trim(),
       name: name.trim(),
       ...(zoneId ? { zoneId } : {}),
       ...(scaleMode ? { scaleMode } : {}),
     });
+    if (isWebPairingClaim(res)) {
+      toast(t('devices.web.claimed', { name: res.webDisplay.name }));
+      onClaimed();
+      onClose();
+      return;
+    }
+    const d = res as Device;
     toast(t('devices.claimed', { name: d.name }));
     navigate(`/devices/${d.id}`);
   });
@@ -95,7 +106,9 @@ function ClaimDialog({
     >
       <div className="form">
         <p className="muted">{t('devices.claimHint')}</p>
-        {fingerprint && <p className="muted">{t('devices.fingerprintHint', { fingerprint })}</p>}
+        {fingerprint && (!pairing || pairing.kind !== 'web_display') && (
+          <p className="muted">{t('devices.fingerprintHint', { fingerprint })}</p>
+        )}
         <TextInput
           label={t('devices.pin')}
           value={pin}
@@ -123,7 +136,7 @@ function ClaimDialog({
             ...['contain', 'cover', 'none'].map((v) => ({ value: v, label: t(`admin.scale.${v}`) })),
           ]}
         />
-        {!pairing.versionMatch && (
+        {pairing && pairing.kind !== 'web_display' && !pairing.versionMatch && (
           <div className="form-error">{t('devices.versionMismatchClaim', { version: pairing.version })}</div>
         )}
         <ErrorText error={claim.error} />
@@ -140,7 +153,7 @@ function DevicesPage() {
   const manage = useRights().canManageGlobal;
   const pairing = useQuery<{ pairingRequests: Pairing[]; fingerprint: string }>(manage ? '/api/v1/devices/pairing' : null);
   const zones = useQuery<{ zones: Zone[] }>('/api/v1/zones');
-  const [claim, setClaim] = useState<Pairing | null>(null);
+  const [claim, setClaim] = useState<Pairing | 'pin' | null>(null);
   const toast = useToast();
   // Hides an unknown screen's request (it shows up again when the screen asks anew).
   const dismiss = useAction(async (p: Pairing) => {
@@ -160,7 +173,16 @@ function DevicesPage() {
   const pending = pairing.data?.pairingRequests ?? [];
   return (
     <div className="page">
-      <PageHeader title={t('admin.nav.devices')} />
+      <PageHeader
+        title={t('admin.nav.devices')}
+        actions={
+          manage ? (
+            <Button variant="primary" icon={<Plus size={16} />} onClick={() => setClaim('pin')}>
+              {t('devices.web.pairByPin')}
+            </Button>
+          ) : undefined
+        }
+      />
       {pending.length > 0 && (
         <div className="card">
           <h2>{t('devices.pending')}</h2>
@@ -170,14 +192,22 @@ function DevicesPage() {
                 <tr key={p.id}>
                   <td>
                     <b>{p.name || p.hostname}</b>{' '}
+                    <Badge>{p.kind === 'web_display' ? t('devices.web.badge') : t('devices.web.badgePlayer')}</Badge>{' '}
                     <span className="faint">
-                      {p.name ? `${p.hostname} · ` : ''}
-                      {p.os}/{p.arch}
+                      {p.kind === 'web_display'
+                        ? p.os
+                        : `${p.name ? `${p.hostname} · ` : ''}${p.os}/${p.arch}`}
                     </span>
                   </td>
                   <td className="mono">{p.ips.join(', ')}</td>
                   <td>
-                    {p.versionMatch ? <Badge>{p.version}</Badge> : <Badge tone="warning">{p.version}</Badge>}
+                    {p.kind === 'web_display' ? (
+                      <span className="faint">—</span>
+                    ) : p.versionMatch ? (
+                      <Badge>{p.version}</Badge>
+                    ) : (
+                      <Badge tone="warning">{p.version}</Badge>
+                    )}
                   </td>
                   <td className="row-actions">
                     <IconButton label={t('devices.dismiss')} onClick={() => void dismiss.run(p)}>
@@ -246,12 +276,17 @@ function DevicesPage() {
           </tbody>
         </table>
       </DataState>
+      <WebDisplaysSection zones={zones.data?.zones ?? []} />
       {claim && (
         <ClaimDialog
-          pairing={claim}
+          pairing={claim === 'pin' ? null : claim}
           fingerprint={pairing.data?.fingerprint ?? ''}
           zones={zones.data?.zones ?? []}
           onClose={() => setClaim(null)}
+          onClaimed={() => {
+            list.reload();
+            pairing.reload();
+          }}
         />
       )}
     </div>

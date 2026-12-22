@@ -10,5 +10,10 @@
   "searching.title": "Ieškoma OpenSignage serverio …",
   "standby.hint": "Administravime priskirkite šį ekraną zonai.",
   "standby.title": "Zona nepriskirta",
-  "updating": "Diegiamas naujinimas …"
+  "updating": "Diegiamas naujinimas …",
+  "web.connecting": "Jungiamasi …",
+  "web.noPlaylistHint": "Paskelbkite pristatymą ir suplanuokite grojaraštį šiai zonai.",
+  "web.noPlaylistTitle": "Nėra aktyvaus grojaraščio",
+  "web.serverConnecting": "Jungiamasi prie serverio …",
+  "web.serverWaiting": "Laukiama OpenSignage atsakymo."
 }

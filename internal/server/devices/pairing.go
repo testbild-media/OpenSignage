@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"sort"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -157,11 +158,21 @@ func (m *Module) pairRequest(w http.ResponseWriter, r *http.Request) error {
 			m.log.Warn("pairing: too many open requests, oldest evicted", "evicted", n, "remote", ip)
 		}
 		if pin == "" {
+			extra := m.getExtraPairing()
 			for i := 0; i < 100 && pin == ""; i++ {
 				cand := randomPIN()
 				var taken int
 				if err := tx.QueryRowContext(r.Context(), `SELECT COUNT(*) FROM pairing_requests WHERE pin = ? AND device_id IS NULL`, cand).Scan(&taken); err != nil {
 					return err
+				}
+				if taken == 0 && extra != nil {
+					extTaken, err := extra.PairingPINsTaken(r.Context(), tx, cand, now)
+					if err != nil {
+						return err
+					}
+					if extTaken {
+						taken = 1
+					}
 				}
 				if taken == 0 {
 					pin = cand
@@ -268,6 +279,7 @@ func (m *Module) cleanupPairing(ctx context.Context) {
 // PairingView is an open pairing request in the admin UI.
 type PairingView struct {
 	ID              string          `json:"id"`
+	Kind            string          `json:"kind,omitempty"` // "device" | "web_display"
 	PIN             string          `json:"pin"`
 	HardwareID      string          `json:"hardwareId"`
 	Hostname        string          `json:"hostname"`
@@ -307,6 +319,17 @@ func (m *Module) dismissPairing(w http.ResponseWriter, r *http.Request, p *core.
 			ObjectType: "pairing", ObjectID: id, ObjectName: pi.Hostname})
 	})
 	if err != nil {
+		if errors.Is(err, httpx.ErrNotFound) {
+			if extra := m.getExtraPairing(); extra != nil {
+				handled, eerr := extra.DismissExtraPairing(r.Context(), r, p, id)
+				if eerr != nil {
+					return eerr
+				}
+				if handled {
+					return httpx.NoContent(w)
+				}
+			}
+		}
 		return err
 	}
 	m.publish(EvPairing, "", "", map[string]any{"pairingId": id, "dismissed": true})
@@ -334,6 +357,7 @@ func (m *Module) pairingList(w http.ResponseWriter, r *http.Request, _ *core.Pri
 		if err := json.Unmarshal([]byte(info), &pi); err != nil {
 			m.log.Error("pairing: unreadable info", "pairing", v.ID, "err", err)
 		}
+		v.Kind = "device"
 		v.Hostname, v.Name, v.Version, v.OS, v.Arch, v.Screen = pi.Hostname, pi.Name, pi.Version, pi.OS, pi.Arch, pi.Screen
 		v.IPs = pi.IPs
 		if v.IPs == nil {
@@ -347,6 +371,14 @@ func (m *Module) pairingList(w http.ResponseWriter, r *http.Request, _ *core.Pri
 	}
 	if err := rows.Err(); err != nil {
 		return err
+	}
+	if extra := m.getExtraPairing(); extra != nil {
+		ext, err := extra.ListExtraPairings(r.Context(), now)
+		if err != nil {
+			return err
+		}
+		out = append(out, ext...)
+		sort.Slice(out, func(i, j int) bool { return out[i].CreatedAt > out[j].CreatedAt })
 	}
 	fp := ""
 	if m.app.DeviceID != nil && m.app.DeviceID.Cert != nil {
@@ -391,12 +423,25 @@ func (m *Module) claim(w http.ResponseWriter, r *http.Request, p *core.Principal
 	token := ids.Token(32)
 	now := time.Now()
 	var deviceID string
+	var extraResp any
+	var extraAfter func()
 	rePaired := false
 	err := m.app.DB.Tx(r.Context(), func(tx *sql.Tx) error {
 		var pairID, hw, info string
 		err := tx.QueryRowContext(r.Context(), `SELECT id, hardware_id, info FROM pairing_requests
 			WHERE pin = ? AND device_id IS NULL AND expires_at > ? ORDER BY created_at DESC LIMIT 1`, req.PIN, ts(now)).Scan(&pairID, &hw, &info)
 		if errors.Is(err, sql.ErrNoRows) {
+			if extra := m.getExtraPairing(); extra != nil {
+				resp, after, matched, eerr := extra.ClaimExtraPairing(r.Context(), tx, r, p, req.PIN, name, zoneID, scale, now)
+				if eerr != nil {
+					return eerr
+				}
+				if matched {
+					extraResp = resp
+					extraAfter = after
+					return nil
+				}
+			}
 			return errPairingNotFound
 		}
 		if err != nil {
@@ -475,6 +520,12 @@ func (m *Module) claim(w http.ResponseWriter, r *http.Request, p *core.Principal
 	})
 	if err != nil {
 		return err
+	}
+	if extraResp != nil {
+		if extraAfter != nil {
+			extraAfter()
+		}
+		return httpx.OK(w, extraResp)
 	}
 	// The previous token (if any) is invalid now: drop a connection that still uses it.
 	if c := m.hub.get(deviceID); c != nil {

@@ -16,7 +16,7 @@ var static embed.FS
 // Embedded reports an error when the web interface was not built into this binary
 // (used by the self-test after a server update).
 func Embedded() error {
-	for _, entry := range []string{"static/index.html", "static/control.html"} {
+	for _, entry := range []string{"static/index.html", "static/control.html", "static/display.html"} {
 		if st, err := fs.Stat(static, entry); err != nil || st.Size() == 0 {
 			return fmt.Errorf("web interface not embedded: %s missing", entry)
 		}
@@ -48,6 +48,8 @@ func Handler() http.Handler {
 		entry := "index.html"
 		if p == "control" || strings.HasPrefix(p, "control/") {
 			entry = "control.html"
+		} else if p == "display" || strings.HasPrefix(p, "display/") {
+			entry = "display.html"
 		}
 		data, err := fs.ReadFile(sub, entry)
 		if err != nil {
