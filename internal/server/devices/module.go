@@ -10,6 +10,7 @@ package devices
 
 import (
 	"context"
+	"database/sql"
 	"fmt"
 	"io"
 	"log/slog"
@@ -74,6 +75,21 @@ type UpdateListener interface {
 	UpdateProgress(deviceID string, p contracts.UpdateProgress)
 }
 
+// ExtraPairingProvider lets other pairing sources (such as browser-based web displays)
+// share global PIN uniqueness, the unified pairing list, dismissal, and claim
+// auto-detection without introducing a circular package dependency.
+type ExtraPairingProvider interface {
+	// PairingPINsTaken reports whether pin is currently held by an unclaimed, unexpired request.
+	PairingPINsTaken(ctx context.Context, tx *sql.Tx, pin string, now time.Time) (bool, error)
+	// ListExtraPairings returns pending requests to merge into GET /api/v1/devices/pairing.
+	ListExtraPairings(ctx context.Context, now time.Time) ([]PairingView, error)
+	// DismissExtraPairing marks a pending request dismissed; returns handled=false if id is unknown.
+	DismissExtraPairing(ctx context.Context, r *http.Request, p *core.Principal, id string) (bool, error)
+	// ClaimExtraPairing checks tx for an unclaimed request matching pin and claims it if found.
+	// When matched=true it returns the response payload and an optional post-commit callback.
+	ClaimExtraPairing(ctx context.Context, tx *sql.Tx, r *http.Request, p *core.Principal, pin, name, zoneID, scaleMode string, now time.Time) (resp any, afterCommit func(), matched bool, err error)
+}
+
 // Module is the devices module.
 type Module struct {
 	app     *core.App
@@ -87,11 +103,12 @@ type Module struct {
 	acks       *ackStore     // acknowledged device problems
 	cfgChanges *cfgChanges   // when blackout/display were last changed
 
-	seq      atomic.Uint64 // orders snapshot messages (config, live, deploy) per connection
-	buildMu  sync.Mutex
-	running  atomic.Bool
-	packages atomic.Pointer[PackageProvider]
-	updates  atomic.Pointer[UpdateListener]
+	seq          atomic.Uint64 // orders snapshot messages (config, live, deploy) per connection
+	buildMu      sync.Mutex
+	running      atomic.Bool
+	packages     atomic.Pointer[PackageProvider]
+	updates      atomic.Pointer[UpdateListener]
+	extraPairing atomic.Pointer[ExtraPairingProvider]
 
 	expectMu      sync.Mutex
 	expectOffline map[string]time.Time // device → planned offline until (reboot/restart)
@@ -171,6 +188,17 @@ func (m *Module) SetPackageProvider(p PackageProvider) { m.packages.Store(&p) }
 
 // SetUpdateListener plugs in the receiver of update.progress reports.
 func (m *Module) SetUpdateListener(l UpdateListener) { m.updates.Store(&l) }
+
+// SetExtraPairing plugs in an additional PIN pairing source (e.g. web displays).
+func (m *Module) SetExtraPairing(p ExtraPairingProvider) { m.extraPairing.Store(&p) }
+
+func (m *Module) getExtraPairing() ExtraPairingProvider {
+	p := m.extraPairing.Load()
+	if p == nil {
+		return nil
+	}
+	return *p
+}
 
 // SendUpdateOffer sends `update.offer` to a connected device; false if it is offline.
 func (m *Module) SendUpdateOffer(deviceID string, offer contracts.UpdateOffer) bool {

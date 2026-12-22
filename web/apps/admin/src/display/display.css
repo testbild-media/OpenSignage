@@ -1,0 +1,162 @@
+/* Fullscreen browser display styles — zero chrome, hidden cursor, CSS rotation support. */
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0d0f14;
+  color: #f4f6f9;
+  font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
+  user-select: none;
+  cursor: none;
+}
+
+#stage-wrap {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 100vw;
+  height: 100vh;
+  transform: translate(-50%, -50%);
+  transform-origin: center center;
+  overflow: hidden;
+  background: #000;
+}
+
+#stage-wrap.rot-90 {
+  width: 100vh;
+  height: 100vw;
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+#stage-wrap.rot-180 {
+  transform: translate(-50%, -50%) rotate(180deg);
+}
+
+#stage-wrap.rot-270 {
+  width: 100vh;
+  height: 100vw;
+  transform: translate(-50%, -50%) rotate(270deg);
+}
+
+#stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#zone-ticker {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  pointer-events: none;
+}
+
+#black {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  z-index: 50;
+}
+
+#screen {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 4vmin;
+  background: radial-gradient(circle at 50% 35%, #1c2230 0%, #0d0f14 70%);
+  gap: 2.2vmin;
+}
+
+#screen .logo {
+  width: min(360px, 42vw);
+  height: auto;
+  margin-bottom: 1vmin;
+}
+
+#screen h1 {
+  margin: 0;
+  font-size: clamp(22px, 3.6vmin, 46px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+#screen p {
+  margin: 0;
+  max-width: 680px;
+  font-size: clamp(14px, 2vmin, 22px);
+  color: rgba(244, 246, 249, 0.78);
+  line-height: 1.45;
+}
+
+#screen .pin {
+  display: flex;
+  gap: clamp(8px, 1.4vmin, 18px);
+  margin: 1vmin 0;
+}
+
+#screen .pin span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(46px, 7.5vmin, 92px);
+  height: clamp(60px, 10vmin, 120px);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font-size: clamp(28px, 5.2vmin, 64px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+}
+
+#screen .meta {
+  margin-top: 1vmin;
+  font-size: clamp(12px, 1.5vmin, 16px);
+  color: rgba(244, 246, 249, 0.56);
+}
+
+#screen .spinner {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.18);
+  border-top-color: #ffffff;
+  animation: os-spin 0.9s linear infinite;
+}
+
+@keyframes os-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+#fs-btn {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 80;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(13, 15, 20, 0.65);
+  color: #fff;
+  font-size: 20px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+
+.hidden {
+  display: none !important;
+}

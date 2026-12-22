@@ -117,6 +117,20 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
+.web-displays-card {
+  margin-top: 16px;
+}
+.wd-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.wd-header h2 {
+  margin: 0;
+  font-size: 18px;
+}
 .dash-alerts {
   margin-bottom: 20px;
 }

@@ -10,5 +10,10 @@
   "searching.title": "Qed jinstab is-server OpenSignage …",
   "standby.hint": "Assenja dan l-iskrin lil żona fl-amministrazzjoni.",
   "standby.title": "L-ebda żona assenjata",
-  "updating": "Qed jiġi installat l-aġġornament …"
+  "updating": "Qed jiġi installat l-aġġornament …",
+  "web.connecting": "Qiegħed jikkonnettja …",
+  "web.noPlaylistHint": "Ippubblika preżentazzjoni u skeda playlist għal din iż-żona.",
+  "web.noPlaylistTitle": "L-ebda playlist attiva",
+  "web.serverConnecting": "Qiegħed jikkonnettja mas-server …",
+  "web.serverWaiting": "Jistenna tweġiba minn OpenSignage."
 }

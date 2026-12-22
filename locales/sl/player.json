@@ -10,5 +10,10 @@
   "searching.title": "Iskanje strežnika OpenSignage …",
   "standby.hint": "Ta zaslon v skrbništvu dodelite coni.",
   "standby.title": "Ni dodeljene cone",
-  "updating": "Nameščanje posodobitve …"
+  "updating": "Nameščanje posodobitve …",
+  "web.connecting": "Povezovanje …",
+  "web.noPlaylistHint": "Objavite predstavitev in načrtujte seznam predvajanja za to območje.",
+  "web.noPlaylistTitle": "Ni aktivnega seznama predvajanja",
+  "web.serverConnecting": "Povezovanje s strežnikom …",
+  "web.serverWaiting": "Čakanje na odgovor OpenSignage."
 }

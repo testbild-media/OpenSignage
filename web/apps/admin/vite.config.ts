@@ -16,6 +16,7 @@ export default defineConfig({
       input: {
         index: fileURLToPath(new URL('./index.html', import.meta.url)),
         control: fileURLToPath(new URL('./control.html', import.meta.url)),
+        display: fileURLToPath(new URL('./display.html', import.meta.url)),
       },
     },
   },

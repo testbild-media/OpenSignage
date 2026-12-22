@@ -10,5 +10,10 @@
   "searching.title": "Hledá se server OpenSignage …",
   "standby.hint": "Přiřaďte tuto obrazovku v administraci k zóně.",
   "standby.title": "Není přiřazena žádná zóna",
-  "updating": "Instaluje se aktualizace …"
+  "updating": "Instaluje se aktualizace …",
+  "web.connecting": "Připojování …",
+  "web.noPlaylistHint": "Publikujte prezentaci a naplánujte seznam přehrávání pro tuto zónu.",
+  "web.noPlaylistTitle": "Žádný aktivní seznam přehrávání",
+  "web.serverConnecting": "Připojování k serveru …",
+  "web.serverWaiting": "Čekání na odpověď OpenSignage."
 }

@@ -10,5 +10,10 @@
   "searching.title": "Etsitään OpenSignage-palvelinta …",
   "standby.hint": "Määritä tämä näyttö vyöhykkeelle hallinnassa.",
   "standby.title": "Vyöhykettä ei ole määritetty",
-  "updating": "Asennetaan päivitystä …"
+  "updating": "Asennetaan päivitystä …",
+  "web.connecting": "Yhdistetään …",
+  "web.noPlaylistHint": "Julkaise esitys ja ajasta soittolista tälle alueelle.",
+  "web.noPlaylistTitle": "Ei aktiivista soittolistaa",
+  "web.serverConnecting": "Yhdistetään palvelimeen …",
+  "web.serverWaiting": "Odotetaan vastausta OpenSignagelta."
 }

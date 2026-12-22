@@ -10,5 +10,10 @@
   "searching.title": "Ag cuardach an fhreastalaí OpenSignage …",
   "standby.hint": "Sann an scáileán seo do chrios sa riarachán.",
   "standby.title": "Níl aon chrios sannta",
-  "updating": "Nuashonrú á shuiteáil …"
+  "updating": "Nuashonrú á shuiteáil …",
+  "web.connecting": "Ag ceangal …",
+  "web.noPlaylistHint": "Foilsigh láithreoireacht agus sceidealaigh seinmliosta don chrios seo.",
+  "web.noPlaylistTitle": "Níl aon seinmliosta gníomhach",
+  "web.serverConnecting": "Ag ceangal leis an bhfreastalaí …",
+  "web.serverWaiting": "Ag fanacht le freagra ó OpenSignage."
 }

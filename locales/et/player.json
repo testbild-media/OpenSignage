@@ -10,5 +10,10 @@
   "searching.title": "OpenSignage’i serveri otsimine …",
   "standby.hint": "Määra see ekraan halduses tsooni.",
   "standby.title": "Tsooni pole määratud",
-  "updating": "Värskenduse paigaldamine …"
+  "updating": "Värskenduse paigaldamine …",
+  "web.connecting": "Ühendamine …",
+  "web.noPlaylistHint": "Avaldage esitlus ja ajastage selle tsooni esitusloend.",
+  "web.noPlaylistTitle": "Aktiivne esitusloend puudub",
+  "web.serverConnecting": "Ühendamine serveriga …",
+  "web.serverWaiting": "Oodatakse OpenSignage vastust."
 }

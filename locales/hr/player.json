@@ -10,5 +10,10 @@
   "searching.title": "Traži se OpenSignage poslužitelj …",
   "standby.hint": "Dodijelite ovaj zaslon zoni u administraciji.",
   "standby.title": "Nije dodijeljena zona",
-  "updating": "Instalira se ažuriranje …"
+  "updating": "Instalira se ažuriranje …",
+  "web.connecting": "Povezivanje …",
+  "web.noPlaylistHint": "Objavite prezentaciju i zakažite popis za reprodukciju za ovu zonu.",
+  "web.noPlaylistTitle": "Nema aktivnog popisa za reprodukciju",
+  "web.serverConnecting": "Povezivanje s poslužiteljem …",
+  "web.serverWaiting": "Čekanje odgovora OpenSignagea."
 }

@@ -10,5 +10,10 @@
   "searching.title": "OpenSignage-server zoeken …",
   "standby.hint": "Wijs dit scherm in het beheer toe aan een zone.",
   "standby.title": "Geen zone toegewezen",
-  "updating": "Update wordt geïnstalleerd …"
+  "updating": "Update wordt geïnstalleerd …",
+  "web.connecting": "Verbinden …",
+  "web.noPlaylistHint": "Publiceer een presentatie en plan een afspeellijst voor deze zone.",
+  "web.noPlaylistTitle": "Geen actieve afspeellijst",
+  "web.serverConnecting": "Verbinden met server …",
+  "web.serverWaiting": "Wachten op reactie van OpenSignage."
 }

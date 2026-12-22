@@ -10,5 +10,10 @@
   "searching.title": "Meklē OpenSignage serveri …",
   "standby.hint": "Administrācijā piešķiriet šo ekrānu zonai.",
   "standby.title": "Zona nav piešķirta",
-  "updating": "Instalē atjauninājumu …"
+  "updating": "Instalē atjauninājumu …",
+  "web.connecting": "Notiek savienošana …",
+  "web.noPlaylistHint": "Publicējiet prezentāciju un ieplānojiet atskaņošanas sarakstu šai zonai.",
+  "web.noPlaylistTitle": "Nav aktīva atskaņošanas saraksta",
+  "web.serverConnecting": "Notiek savienošana ar serveri …",
+  "web.serverWaiting": "Gaida OpenSignage atbildi."
 }

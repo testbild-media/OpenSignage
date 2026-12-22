@@ -10,5 +10,10 @@
   "searching.title": "Söker efter OpenSignage-servern …",
   "standby.hint": "Tilldela den här skärmen till en zon i administrationen.",
   "standby.title": "Ingen zon tilldelad",
-  "updating": "Installerar uppdatering …"
+  "updating": "Installerar uppdatering …",
+  "web.connecting": "Ansluter …",
+  "web.noPlaylistHint": "Publicera en presentation och schemalägg en spellista för denna zon.",
+  "web.noPlaylistTitle": "Ingen aktiv spellista",
+  "web.serverConnecting": "Ansluter till servern …",
+  "web.serverWaiting": "Väntar på svar från OpenSignage."
 }

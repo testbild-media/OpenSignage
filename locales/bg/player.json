@@ -10,5 +10,10 @@
   "searching.title": "Търсене на сървъра OpenSignage …",
   "standby.hint": "Задайте зона на този екран в администрацията.",
   "standby.title": "Няма зададена зона",
-  "updating": "Инсталиране на актуализация …"
+  "updating": "Инсталиране на актуализация …",
+  "web.connecting": "Свързване …",
+  "web.noPlaylistHint": "Публикувайте презентация и задайте плейлист за тази зона.",
+  "web.noPlaylistTitle": "Няма активен плейлист",
+  "web.serverConnecting": "Свързване със сървъра …",
+  "web.serverWaiting": "Изчакване на отговор от OpenSignage."
 }
